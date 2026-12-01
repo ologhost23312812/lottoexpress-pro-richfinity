@@ -464,17 +464,17 @@
                 <div id="tab2DTop" class="space-y-3">
                     <div class="flex justify-between items-center text-xs text-slate-500">
                         <span><span class="inline-block w-3 h-3 bg-red-500 rounded-sm mr-1"></span> สีแดง = ยอดเกิน <span id="limit2DTopText">500</span> บาท</span>
-                        <span class="font-medium text-slate-700">ผังเลข 2 ตัวบน (00 - 99)</span>
+                        <span class="font-medium text-slate-700">ผังเลข 2 ตัวบน (00 - 99 แบบ 2 แถวแนวตั้ง)</span>
                     </div>
-                    <div id="grid2DTop" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 max-h-[500px] overflow-y-auto p-1"></div>
+                    <div id="grid2DTop" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[550px] overflow-y-auto p-1"></div>
                 </div>
 
                 <div id="tab2DBottom" class="space-y-3 hidden">
                     <div class="flex justify-between items-center text-xs text-slate-500">
                         <span><span class="inline-block w-3 h-3 bg-red-500 rounded-sm mr-1"></span> สีแดง = ยอดเกิน <span id="limit2DBottomText">500</span> บาท</span>
-                        <span class="font-medium text-slate-700">ผังเลข 2 ตัวล่าง (00 - 99)</span>
+                        <span class="font-medium text-slate-700">ผังเลข 2 ตัวล่าง (00 - 99 แบบ 2 แถวแนวตั้ง)</span>
                     </div>
-                    <div id="grid2DBottom" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 max-h-[500px] overflow-y-auto p-1"></div>
+                    <div id="grid2DBottom" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[550px] overflow-y-auto p-1"></div>
                 </div>
 
                 <div id="tab3DDirect" class="space-y-3 hidden">
@@ -1272,30 +1272,49 @@
             if (!grid) return;
             grid.innerHTML = '';
 
-            for (let i = 0; i < 100; i++) {
-                const numStr = i.toString().padStart(2, '0');
-                const amount = (dataObj && dataObj[numStr]) ? dataObj[numStr] : 0;
-                
-                // Check if this specific number is half-pay status
-                const isHalf = getRuleStatusTag(numStr, type === 'Top' ? '2DTop' : '2DBottom') === 'HALF';
-                const activeLimit = isHalf ? halfLimit : limit;
-                const isOver = amount > activeLimit && activeLimit > 0;
+            // สร้างคอลัมน์แนวตั้ง 2 แถวแยกกัน (ซ้าย 00-49, ขวา 50-99) เพื่อไม่ให้ช่องทับซ้อนกัน
+            const createColumnContainer = (startNum, endNum) => {
+                const colWrapper = document.createElement('div');
+                colWrapper.className = 'flex flex-col gap-2 bg-slate-50/70 p-2.5 rounded-xl border border-slate-200/80';
 
-                const cell = document.createElement('div');
-                cell.className = `p-1.5 rounded-lg border text-center transition flex flex-col justify-between h-14 ${
-                    isOver 
-                        ? 'bg-red-500 text-white border-red-600 shadow-sm font-bold scale-[1.02]' 
-                        : amount > 0 
-                            ? 'bg-emerald-50 text-emerald-900 border-emerald-300 font-semibold' 
-                            : 'bg-white text-slate-700 border-slate-200'
-                }`;
+                const colHeader = document.createElement('div');
+                colHeader.className = 'flex justify-between items-center px-3 py-1.5 bg-slate-200/70 rounded-lg text-[11px] font-bold text-slate-600 sticky top-0 z-10';
+                colHeader.innerHTML = `<span>หมายเลข (${startNum.toString().padStart(2, '0')} - ${endNum.toString().padStart(2, '0')})</span><span>ยอดซื้อ (บาท)</span>`;
+                colWrapper.appendChild(colHeader);
 
-                cell.innerHTML = `
-                    <span class="text-xs ${isOver ? 'text-white' : 'text-slate-500'} font-bold">${numStr} ${isHalf ? '<i class="fa-solid fa-percent text-[9px] text-amber-300" title="จ่ายครึ่ง"></i>' : ''}</span>
-                    <span class="text-[11px] truncate">${amount > 0 ? amount.toLocaleString() : '-'}</span>
-                `;
-                grid.appendChild(cell);
-            }
+                for (let i = startNum; i <= endNum; i++) {
+                    const numStr = i.toString().padStart(2, '0');
+                    const amount = (dataObj && dataObj[numStr]) ? dataObj[numStr] : 0;
+                    
+                    // Check if this specific number is half-pay status
+                    const isHalf = getRuleStatusTag(numStr, type === 'Top' ? '2DTop' : '2DBottom') === 'HALF';
+                    const activeLimit = isHalf ? halfLimit : limit;
+                    const isOver = amount > activeLimit && activeLimit > 0;
+
+                    const cell = document.createElement('div');
+                    cell.className = `px-3.5 py-2.5 min-h-[42px] rounded-lg border transition flex items-center justify-between shrink-0 ${
+                        isOver 
+                            ? 'bg-red-500 text-white border-red-600 shadow-sm font-bold' 
+                            : amount > 0 
+                                ? 'bg-emerald-50 text-emerald-900 border-emerald-300 font-semibold' 
+                                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }`;
+
+                    cell.innerHTML = `
+                        <span class="text-sm font-mono ${isOver ? 'text-white' : 'text-slate-700'} font-bold flex items-center gap-1.5">
+                            ${numStr}
+                            ${isHalf ? `<span class="text-[10px] px-1.5 py-0.2 rounded ${isOver ? 'bg-red-700 text-amber-200' : 'bg-amber-100 text-amber-700'}">ครึ่ง</span>` : ''}
+                        </span>
+                        <span class="text-xs font-semibold ${isOver ? 'text-white' : amount > 0 ? 'text-emerald-700' : 'text-slate-400'}">${amount > 0 ? amount.toLocaleString() + ' ฿' : '-'}</span>
+                    `;
+                    colWrapper.appendChild(cell);
+                }
+
+                return colWrapper;
+            };
+
+            grid.appendChild(createColumnContainer(0, 49));
+            grid.appendChild(createColumnContainer(50, 99));
         }
 
         function render3DTable(type, customDataObj = null) {
@@ -1434,6 +1453,45 @@
                     if (content) content.classList.add('hidden');
                 }
             });
+        }
+
+        // =========================================================================
+        // HELPER: NORMALIZE & GROUP 3-DIGIT TOD (PERMUTATION COMBINATION)
+        // =========================================================================
+        /**
+         * แปลงเลข 3 ตัวโต๊ดให้เป็นรหัสชุดตัวเลขที่เรียงจากน้อยไปมาก (Canonical Key)
+         * เช่น "312", "231", "123" จะถูกจัดเป็นชุดเดียวกันคือ "123"
+         */
+        function getCanonical3DTodKey(numStr) {
+            if (!numStr || numStr.length !== 3) return numStr;
+            return numStr.split('').sort().join('');
+        }
+
+        /**
+         * รวมยอดเลข 3 ตัวโต๊ดที่เป็นชุดตัวเลขเดียวกันเข้าด้วยกัน
+         * พร้อมตรวจสอบว่าในชุดเลขกลับนั้นมีเลขใดติดสถานะจ่ายครึ่งราคา (HALF) หรือไม่
+         */
+        function group3DTodByPermutationSet(raw3DTodObj) {
+            const grouped = {};
+            const halfMap = {};
+            const variantsMap = {};
+
+            Object.keys(raw3DTodObj || {}).forEach(num => {
+                const amount = raw3DTodObj[num] || 0;
+                if (amount <= 0) return;
+
+                const canonicalKey = getCanonical3DTodKey(num);
+                grouped[canonicalKey] = (grouped[canonicalKey] || 0) + amount;
+
+                if (!variantsMap[canonicalKey]) variantsMap[canonicalKey] = new Set();
+                variantsMap[canonicalKey].add(num);
+
+                if (getRuleStatusTag(num, '3DTod') === 'HALF') {
+                    halfMap[canonicalKey] = true;
+                }
+            });
+
+            return { grouped, halfMap, variantsMap };
         }
 
         // =========================================================================
@@ -1732,7 +1790,6 @@
             const netSettlement = totalWinnings - netAfterDiscount;
 
             // Build Styled Rows Array (9 Columns: A to I)
-            // Col A: ลำดับ | B-C: 3 ตัวตรง (เลข / บาท) | D-E: 3 ตัวโต๊ด (เลข / บาท) | F-G: 2 ตัวบน (เลข / บาท) | H-I: 2 ตัวล่าง (เลข / บาท)
             const sheetRows = [];
 
             // Row 0: Red Top Banner
@@ -1834,7 +1891,7 @@
                 makeCell(winAmt2DBottom, styles.sumRedValue)
             ]);
 
-            // Financial Summary Block (Styled like the bottom block in the image)
+            // Financial Summary Block
             sheetRows.push([
                 makeCell(`ส่วนลด ${discountPct}%`, styles.discountPctBox),
                 makeCell("ยอดซื้อรวมทั้งหมด", styles.summaryLabel),
@@ -2070,7 +2127,7 @@
             };
         }
 
-        // Global Dealer Exports (Styled with Colors)
+        // Global Dealer Exports (Styled with Colors & Grouped 3-Digit Tod Sets)
         function exportExcessToExcel() {
             syncGlobalDictionariesFromLogs();
             const lim2DTop = parseFloat(document.getElementById('limit2DTop').value) || 0;
@@ -2085,10 +2142,10 @@
             let excessRows = [];
             let totalExcess = 0;
 
-            const processExcess = (typeLabel, dataObj, limit, halfLimit, typeCat) => {
+            const processExcess = (typeLabel, dataObj, limit, halfLimit, typeCat, halfOverrideMap = null) => {
                 Object.keys(dataObj || {}).sort().forEach(num => {
                     const amount = dataObj[num];
-                    const isHalf = getRuleStatusTag(num, typeCat) === 'HALF';
+                    const isHalf = halfOverrideMap ? Boolean(halfOverrideMap[num]) : (getRuleStatusTag(num, typeCat) === 'HALF');
                     const activeLimit = isHalf ? halfLimit : limit;
 
                     if (amount > activeLimit && activeLimit > 0) {
@@ -2105,8 +2162,11 @@
                 });
             };
 
+            // รวมยอด 3 ตัวโต๊ดที่เป็นชุดตัวเลขเดียวกันให้อยู่ในช่องเดียวก่อนคำนวณส่วนเกิน
+            const { grouped: grouped3DTod, halfMap: halfMap3DTod } = group3DTodByPermutationSet(data3DTod);
+
             processExcess('3 ตัวตรง', data3DDirect, lim3DDirect, halfLim3DDirect, '3DDirect');
-            processExcess('3 ตัวโต๊ด', data3DTod, lim3DTod, halfLim3DTod, '3DTod');
+            processExcess('3 ตัวโต๊ด', grouped3DTod, lim3DTod, halfLim3DTod, '3DTod', halfMap3DTod);
             processExcess('2 ตัวบน', data2DTop, lim2DTop, halfLim2DTop, '2DTop');
             processExcess('2 ตัวล่าง', data2DBottom, lim2DBottom, halfLim2DBottom, '2DBottom');
 
@@ -2125,7 +2185,7 @@
             const roundTitle = document.getElementById('exportRoundTitle').value.trim() || 'หวยไทย รอบปกติ';
             const wsRows = [
                 [cell(`รายงานยอดส่งออก หวยไทย`, S.excessBanner), cell("", S.excessBanner), cell("", S.excessBanner), cell("", S.excessBanner)],
-                [cell(`วันที่ออกรายงาน: ${new Date().toLocaleString('th-TH')}`, S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner)],
+                [cell(`วันที่ออกรายงาน: ${new Date().toLocaleString('th-TH')} (รวมชุดเลข 3 ตัวโต๊ดอัตโนมัติ)`, S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner)],
                 [
                     cell("ลำดับ", S.excessHeader),
                     cell("ประเภท", S.excessHeader),
@@ -2163,7 +2223,7 @@
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "ยอดส่งออกส่วนเกิน");
             XLSX.writeFile(wb, `ยอดส่งออกส่วนเกิน_${Date.now()}.xlsx`);
-            showToast('ส่งออกไฟล์ Excel ยอดส่วนเกินแบบใส่สีเรียบร้อย!', 'success');
+            showToast('ส่งออกไฟล์ Excel ยอดส่วนเกิน (รวมชุด 3 ตัวโต๊ด) เรียบร้อย!', 'success');
         }
 
         function exportAllToExcel() {
@@ -2180,11 +2240,11 @@
             let allRows = [];
             let grandTotalAll = 0;
 
-            const collect = (typeLabel, dataObj, limit, halfLimit, typeCat) => {
+            const collect = (typeLabel, dataObj, limit, halfLimit, typeCat, halfOverrideMap = null) => {
                 Object.keys(dataObj || {}).sort().forEach(num => {
                     if (dataObj[num] > 0) {
                         const amt = dataObj[num];
-                        const isHalf = getRuleStatusTag(num, typeCat) === 'HALF';
+                        const isHalf = halfOverrideMap ? Boolean(halfOverrideMap[num]) : (getRuleStatusTag(num, typeCat) === 'HALF');
                         const activeLimit = isHalf ? halfLimit : limit;
                         const isOver = activeLimit > 0 && amt > activeLimit;
 
@@ -2201,8 +2261,11 @@
                 });
             };
 
+            // รวมยอด 3 ตัวโต๊ดที่เป็นชุดตัวเลขเดียวกันเข้าด้วยกัน
+            const { grouped: grouped3DTod, halfMap: halfMap3DTod } = group3DTodByPermutationSet(data3DTod);
+
             collect('3 ตัวตรง', data3DDirect, lim3DDirect, halfLim3DDirect, '3DDirect');
-            collect('3 ตัวโต๊ด', data3DTod, lim3DTod, halfLim3DTod, '3DTod');
+            collect('3 ตัวโต๊ด', grouped3DTod, lim3DTod, halfLim3DTod, '3DTod', halfMap3DTod);
             collect('2 ตัวบน', data2DTop, lim2DTop, halfLim2DTop, '2DTop');
             collect('2 ตัวล่าง', data2DBottom, lim2DBottom, halfLim2DBottom, '2DBottom');
 
@@ -2223,7 +2286,7 @@
 
             const ws1Rows = [
                 [cell(`สรุปยอดรวมทุกหมายเลข (ภาพรวมเจ้ามือ) - ${roundTitle}`, S.banner), cell("", S.banner), cell("", S.banner), cell("", S.banner), cell("", S.banner), cell("", S.banner)],
-                [cell(`วันที่ออกรายงาน: ${dateStr}`, S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner)],
+                [cell(`วันที่ออกรายงาน: ${dateStr} (รวมชุดเลข 3 ตัวโต๊ดอัตโนมัติ)`, S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner)],
                 [
                     cell("ลำดับ", S.tableHeader),
                     cell("ประเภท", S.tableHeader),
@@ -2331,7 +2394,7 @@
             }
 
             XLSX.writeFile(wb, `ภาพรวมยอดหวยเจ้ามือ_${Date.now()}.xlsx`);
-            showToast('ส่งออกไฟล์ Excel ภาพรวมเจ้ามือแบบใส่สีครบทุกตารางเรียบร้อย!', 'success');
+            showToast('ส่งออกไฟล์ Excel ภาพรวมเจ้ามือ (รวมชุด 3 ตัวโต๊ด) เรียบร้อย!', 'success');
         }
 
         function clearAllData() {
