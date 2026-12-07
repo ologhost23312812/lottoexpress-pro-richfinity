@@ -276,9 +276,9 @@
                                     <i class="fa-solid fa-user-tag text-amber-400 mr-1"></i> ชื่อลูกค้า / สายส่ง (1 ชื่อ ต่อ 1 บิล)
                                 </label>
                                 <div class="relative flex gap-1.5">
-                                    <input type="text" id="inputCustomerName" list="customerDatalist" value="ลูกค้าทั่วไป" placeholder="เช่น คุณน้องก้อย, เจ๊แดง..." onchange="onCustomerInputChange()" class="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-sm font-bold text-white placeholder-slate-400 focus:bg-slate-600 focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                                    <input type="text" id="inputCustomerName" list="customerDatalist" value="เจ้ามือ" placeholder="เช่น คุณน้องก้อย, เจ๊แดง..." onchange="onCustomerInputChange()" class="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-sm font-bold text-white placeholder-slate-400 focus:bg-slate-600 focus:ring-2 focus:ring-amber-400 focus:outline-none">
                                     <datalist id="customerDatalist"></datalist>
-                                    <button type="button" onclick="promptNewCustomer()" title="ล้างช่องเพื่อพิมพ์ชื่อลูกค้าใหม่" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-lg text-xs font-bold transition shrink-0">
+                                    <button type="button" onclick="promptNewCustomer()" title="เพิ่มชื่อลูกค้าที่พิมพ์ลงในรายการบิลทันที" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-lg text-xs font-bold transition shrink-0">
                                         <i class="fa-solid fa-user-plus"></i> ลูกค้าใหม่
                                     </button>
                                 </div>
@@ -292,9 +292,9 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="grid grid-cols-1 gap-4">
                         
-                        <!-- FORM 1: 2-Digit Entry -->
+                        <!-- FORM 1: 2-Digit Entry (Top) -->
                         <form onsubmit="handleFormSubmit2D(event)" class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-100 flex flex-col justify-between space-y-3">
                             <div class="font-bold text-sm text-indigo-900 border-b border-indigo-200 pb-2 flex items-center justify-between">
                                 <span><i class="fa-solid fa-hashtag text-indigo-600 mr-1"></i> ป้อนเลข 2 ตัว</span>
@@ -303,7 +303,7 @@
                             <div>
                                 <div class="flex justify-between items-center mb-1">
                                     <label class="block text-xs font-medium text-slate-600">หมายเลข 2 ตัว</label>
-                                    <label class="inline-flex items-center cursor-pointer text-xs font-bold text-indigo-800 hover:text-indigo-900">
+                                    <label class="inline-flex items-center cursor-pointer text-xs font-bold text-indigo-800 hover:text-indigo-900 select-none">
                                         <input type="checkbox" id="input2DReverse" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500 mr-1.5">
                                         <i class="fa-solid fa-right-left text-indigo-600 mr-1"></i> ตัวกลับ
                                     </label>
@@ -325,7 +325,7 @@
                             </button>
                         </form>
 
-                        <!-- FORM 2: 3-Digit Entry -->
+                        <!-- FORM 2: 3-Digit Entry (Bottom) -->
                         <form onsubmit="handleFormSubmit3D(event)" class="bg-amber-50/60 p-4 rounded-xl border border-amber-200/60 flex flex-col justify-between space-y-3">
                             <div class="font-bold text-sm text-amber-900 border-b border-amber-200 pb-2 flex items-center justify-between">
                                 <span><i class="fa-solid fa-hashtag text-amber-600 mr-1"></i> ป้อนเลข 3 ตัว</span>
@@ -335,11 +335,11 @@
                                 <div class="flex justify-between items-center mb-1">
                                     <label class="block text-xs font-medium text-slate-600">หมายเลข 3 ตัว</label>
                                     <div class="flex items-center gap-3">
-                                        <label title="กระจายเลขหาม/เบิ้ล 3 ประตู เช่น 112 -> 112, 121, 211" class="inline-flex items-center cursor-pointer text-xs font-bold text-amber-800 hover:text-amber-900">
+                                        <label title="กระจายเลขหาม/เบิ้ล 3 ประตู เช่น 112 -> 112, 121, 211" class="inline-flex items-center cursor-pointer text-xs font-bold text-amber-800 hover:text-amber-900 select-none">
                                             <input type="checkbox" id="input3DReverse" onchange="toggle3DPermMode('reverse')" class="w-4 h-4 text-amber-600 rounded border-slate-300 focus:ring-amber-500 mr-1">
                                             <i class="fa-solid fa-right-left text-amber-600 mr-1"></i> 3 ตัวกลับ
                                         </label>
-                                        <label title="กระจายเลขไม่ซ้ำ 6 ประตู เช่น 123 -> 123, 132, 213, 231, 312, 321" class="inline-flex items-center cursor-pointer text-xs font-bold text-amber-800 hover:text-amber-900">
+                                        <label title="กระจายเลขไม่ซ้ำ 6 ประตู เช่น 123 -> 123, 132, 213, 231, 312, 321" class="inline-flex items-center cursor-pointer text-xs font-bold text-amber-800 hover:text-amber-900 select-none">
                                             <input type="checkbox" id="input6Permutations" onchange="toggle3DPermMode('perm6')" class="w-4 h-4 text-amber-600 rounded border-slate-300 focus:ring-amber-500 mr-1">
                                             <i class="fa-solid fa-arrows-rotate text-amber-600 mr-1"></i> 6 กลับ
                                         </label>
@@ -631,7 +631,7 @@
             const agg3DTod = {};
 
             historyLogs.forEach(item => {
-                const cust = item.customer || 'ลูกค้าทั่วไป';
+                const cust = item.customer || 'เจ้ามือ';
                 if (filterCustomer !== 'ALL' && cust !== filterCustomer) return;
 
                 if (item.type === '2 ตัวบน') {
@@ -658,7 +658,7 @@
 
         // Customer List & UI Sync
         function updateCustomerDropdowns() {
-            const customerSet = new Set(['ลูกค้าทั่วไป']);
+            const customerSet = new Set(['เจ้ามือ']);
             historyLogs.forEach(item => {
                 if (item.customer && item.customer.trim()) {
                     customerSet.add(item.customer.trim());
@@ -693,7 +693,7 @@
         }
 
         function onCustomerInputChange() {
-            const custName = document.getElementById('inputCustomerName').value.trim() || 'ลูกค้าทั่วไป';
+            const custName = document.getElementById('inputCustomerName').value.trim() || 'เจ้ามือ';
             // Load saved discount for this customer if available
             if (customerSettings[custName] !== undefined) {
                 document.getElementById('inputCustomerDiscount').value = customerSettings[custName];
@@ -702,13 +702,37 @@
 
         function promptNewCustomer() {
             const input = document.getElementById('inputCustomerName');
-            input.value = '';
-            input.focus();
-            showToast('พิมพ์ชื่อลูกค้าใหม่ได้เลยครับ', 'info');
+            const newCustName = input.value.trim();
+
+            if (!newCustName) {
+                input.focus();
+                showToast('กรุณาพิมพ์ชื่อลูกค้าก่อนกดปุ่ม + ลูกค้าใหม่', 'warning');
+                return;
+            }
+
+            const disc = parseFloat(document.getElementById('inputCustomerDiscount').value) || 0;
+            if (customerSettings[newCustName] === undefined) {
+                customerSettings[newCustName] = disc;
+            } else {
+                document.getElementById('inputCustomerDiscount').value = customerSettings[newCustName];
+            }
+
+            updateCustomerDropdowns();
+
+            // สลับตัวกรองตารางไปที่บิลลูกค้าใหม่ทันทีเพื่อพร้อมคีย์ยอด
+            const filterSelect = document.getElementById('customerFilterSelect');
+            if (filterSelect) {
+                filterSelect.value = newCustName;
+                handleCustomerFilterChange();
+            }
+
+            saveToGoogleSheets();
+            showToast(`สร้างและเลือกบิลของ "${newCustName}" เรียบร้อยแล้ว`, 'success');
+            document.getElementById('inputNum2D')?.focus();
         }
 
         function saveCustomerDiscountPreference() {
-            const custName = document.getElementById('inputCustomerName').value.trim() || 'ลูกค้าทั่วไป';
+            const custName = document.getElementById('inputCustomerName').value.trim() || 'เจ้ามือ';
             const disc = parseFloat(document.getElementById('inputCustomerDiscount').value) || 0;
             customerSettings[custName] = disc;
             saveToGoogleSheets();
@@ -780,7 +804,7 @@
 
                 // Update all logs matching oldName
                 historyLogs.forEach(item => {
-                    if ((item.customer || 'ลูกค้าทั่วไป') === oldName) {
+                    if ((item.customer || 'เจ้ามือ') === oldName) {
                         item.customer = newName;
                     }
                 });
@@ -804,15 +828,15 @@
         function deleteSelectedCustomerBill() {
             if (selectedCustomerFilter === 'ALL') return;
             const custName = selectedCustomerFilter;
-            const custLogs = historyLogs.filter(h => (h.customer || 'ลูกค้าทั่วไป') === custName);
+            const custLogs = historyLogs.filter(h => (h.customer || 'เจ้ามือ') === custName);
 
             showConfirmModal(
                 `คุณต้องการลบบิลของลูกค้า "${custName}" ทั้งหมด (${custLogs.length} รายการ) หรือไม่? ยอดซื้อจะถูกหักออกจากตารางรวมของเจ้ามือทันที`,
                 () => {
-                    historyLogs = historyLogs.filter(h => (h.customer || 'ลูกค้าทั่วไป') !== custName);
+                    historyLogs = historyLogs.filter(h => (h.customer || 'เจ้ามือ') !== custName);
                     delete customerSettings[custName];
                     selectedCustomerFilter = 'ALL';
-                    document.getElementById('inputCustomerName').value = 'ลูกค้าทั่วไป';
+                    document.getElementById('inputCustomerName').value = 'เจ้ามือ';
                     updateCustomerDropdowns();
                     handleCustomerFilterChange();
                     saveToGoogleSheets();
@@ -837,7 +861,7 @@
             bodyEl.innerHTML = `
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อลูกค้า</label>
-                    <input type="text" id="editItemCustomer" list="customerDatalist" value="${item.customer || 'ลูกค้าทั่วไป'}" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="text" id="editItemCustomer" list="customerDatalist" value="${item.customer || 'เจ้ามือ'}" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
@@ -864,7 +888,7 @@
             modal.classList.add('flex');
 
             saveBtn.onclick = () => {
-                const newCust = document.getElementById('editItemCustomer').value.trim() || 'ลูกค้าทั่วไป';
+                const newCust = document.getElementById('editItemCustomer').value.trim() || 'เจ้ามือ';
                 const newType = document.getElementById('editItemType').value;
                 let newNum = document.getElementById('editItemNumber').value.trim();
                 const newAmount = parseFloat(document.getElementById('editItemAmount').value) || 0;
@@ -1107,7 +1131,7 @@
             const bottomPriceInput = document.getElementById('inputPrice2DBottom');
             const isReverse = document.getElementById('input2DReverse').checked;
             
-            const customerName = document.getElementById('inputCustomerName').value.trim() || 'ลูกค้าทั่วไป';
+            const customerName = document.getElementById('inputCustomerName').value.trim() || 'เจ้ามือ';
             const discountPct = parseFloat(document.getElementById('inputCustomerDiscount').value) || 0;
             customerSettings[customerName] = discountPct;
 
@@ -1138,10 +1162,10 @@
                 }
             });
 
+            // คงสถานะติ๊กถูก "ตัวกลับ" (input2DReverse) ไว้ต่อเนื่องจนกว่าผู้ใช้จะกดติ๊กออกเอง
             numInput.value = '';
             topPriceInput.value = '';
             bottomPriceInput.value = '';
-            document.getElementById('input2DReverse').checked = false;
             numInput.focus();
 
             updateCustomerDropdowns();
@@ -1187,7 +1211,7 @@
             const is3DReverse = document.getElementById('input3DReverse').checked;
             const is6Perm = document.getElementById('input6Permutations').checked;
 
-            const customerName = document.getElementById('inputCustomerName').value.trim() || 'ลูกค้าทั่วไป';
+            const customerName = document.getElementById('inputCustomerName').value.trim() || 'เจ้ามือ';
             const discountPct = parseFloat(document.getElementById('inputCustomerDiscount').value) || 0;
             customerSettings[customerName] = discountPct;
 
@@ -1217,11 +1241,10 @@
                 }
             });
 
+            // คงสถานะติ๊กถูก "3 ตัวกลับ" และ "6 กลับ" ไว้ต่อเนื่องจนกว่าผู้ใช้จะกดติ๊กออกเอง
             numInput.value = '';
             directPriceInput.value = '';
             todPriceInput.value = '';
-            document.getElementById('input3DReverse').checked = false;
-            document.getElementById('input6Permutations').checked = false;
             numInput.focus();
 
             updateCustomerDropdowns();
@@ -1234,7 +1257,7 @@
             historyLogs.unshift({
                 id: Date.now() + Math.random(),
                 time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-                customer: customer || 'ลูกค้าทั่วไป',
+                customer: customer || 'เจ้ามือ',
                 type: type,
                 number: num,
                 amount: amount,
@@ -1375,7 +1398,7 @@
                 const matchNumAndType = h.number === num && h.type === targetTypeLabel;
                 if (!matchNumAndType) return true;
                 if (selectedCustomerFilter === 'ALL') return false;
-                return (h.customer || 'ลูกค้าทั่วไป') !== selectedCustomerFilter;
+                return (h.customer || 'เจ้ามือ') !== selectedCustomerFilter;
             });
 
             updateCustomerDropdowns();
@@ -1390,7 +1413,7 @@
 
             const filteredLogs = selectedCustomerFilter === 'ALL'
                 ? historyLogs
-                : historyLogs.filter(h => (h.customer || 'ลูกค้าทั่วไป') === selectedCustomerFilter);
+                : historyLogs.filter(h => (h.customer || 'เจ้ามือ') === selectedCustomerFilter);
 
             if (countText) countText.innerText = `${filteredLogs.length} รายการ`;
             if (!tbody) return;
@@ -1403,7 +1426,7 @@
             tbody.innerHTML = filteredLogs.map(item => `
                 <tr class="hover:bg-slate-50 border-b border-slate-100">
                     <td class="py-2 px-3 text-xs text-slate-500 font-mono">${item.time}</td>
-                    <td class="py-2 px-3 text-xs font-bold text-indigo-700">${item.customer || 'ลูกค้าทั่วไป'}</td>
+                    <td class="py-2 px-3 text-xs font-bold text-indigo-700">${item.customer || 'เจ้ามือ'}</td>
                     <td class="py-2 px-3 text-xs font-bold text-slate-700">${item.type}</td>
                     <td class="py-2 px-3 text-center font-mono font-bold text-sm text-indigo-900">${item.number}</td>
                     <td class="py-2 px-3 text-right font-semibold text-slate-800">${item.amount.toLocaleString()} ฿</td>
@@ -1508,10 +1531,10 @@
             // Determine target customer: either selected from filter dropdown, or currently typed in input box
             let targetCustomer = selectedCustomerFilter;
             if (targetCustomer === 'ALL') {
-                targetCustomer = document.getElementById('inputCustomerName').value.trim() || 'ลูกค้าทั่วไป';
+                targetCustomer = document.getElementById('inputCustomerName').value.trim() || 'เจ้ามือ';
             }
 
-            const custLogs = historyLogs.filter(h => (h.customer || 'ลูกค้าทั่วไป') === targetCustomer);
+            const custLogs = historyLogs.filter(h => (h.customer || 'เจ้ามือ') === targetCustomer);
             if (custLogs.length === 0) {
                 showToast(`ไม่พบข้อมูลรายการซื้อของ "${targetCustomer}"`, 'warning');
                 return;
@@ -2332,7 +2355,7 @@
 
             const custSummaryMap = {};
             historyLogs.forEach(item => {
-                const c = item.customer || 'ลูกค้าทั่วไป';
+                const c = item.customer || 'เจ้ามือ';
                 if (!custSummaryMap[c]) custSummaryMap[c] = 0;
                 custSummaryMap[c] += item.amount;
             });
