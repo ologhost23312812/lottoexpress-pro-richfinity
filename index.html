@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexBill - ระบบจัดการยอดหวย & แยกบิลลูกค้า</title>
+    <title>NexBill - ระบบจัดการยอดหวย & แยกบิลย่อยลูกค้า</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -264,26 +264,34 @@
                             <i class="fa-solid fa-keyboard text-indigo-600"></i> คีย์ข้อมูลยอดซื้อ (แยกบิลรายชื่อลูกค้า)
                         </h2>
                         <span class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg font-medium border border-indigo-100">
-                            <i class="fa-solid fa-circle-info mr-1"></i> ลูกค้า 1 ชื่อ ต่อ 1 บิล (แยกยอดให้อัตโนมัติ)
+                            <i class="fa-solid fa-circle-info mr-1"></i> ลูกค้า 1 ชื่อ ต่อ 1 บิลหลัก (กด "เพิ่มบิล" เพื่อซอยบิลย่อย)
                         </span>
                     </div>
 
-                    <!-- CUSTOMER HEADER BAR (1 Customer = 1 Bill) -->
+                    <!-- CUSTOMER HEADER BAR (1 Customer = 1 Bill + Sub-bill Splitter) -->
                     <div class="bg-slate-800 text-white p-3.5 rounded-xl mb-4 shadow-sm">
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                            <div class="sm:col-span-8">
-                                <label class="block text-[11px] font-medium text-slate-300 mb-1">
-                                    <i class="fa-solid fa-user-tag text-amber-400 mr-1"></i> ชื่อลูกค้า / สายส่ง (1 ชื่อ ต่อ 1 บิล)
-                                </label>
-                                <div class="relative flex gap-1.5">
-                                    <input type="text" id="inputCustomerName" list="customerDatalist" value="เจ้ามือ" placeholder="เช่น คุณน้องก้อย, เจ๊แดง..." onchange="onCustomerInputChange()" class="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-sm font-bold text-white placeholder-slate-400 focus:bg-slate-600 focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                            <div class="sm:col-span-9">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-[11px] font-medium text-slate-300">
+                                        <i class="fa-solid fa-user-tag text-amber-400 mr-1"></i> ชื่อลูกค้า / สายส่ง (1 ชื่อ ต่อ 1 บิล)
+                                    </label>
+                                    <span id="activeSubBillBadge" class="text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded font-bold">
+                                        กำลังคีย์ลง: บิลย่อยที่ #1
+                                    </span>
+                                </div>
+                                <div class="relative flex flex-wrap sm:flex-nowrap gap-1.5">
+                                    <input type="text" id="inputCustomerName" list="customerDatalist" value="เจ้ามือ" placeholder="เช่น คุณน้องก้อย, เจ๊แดง..." onchange="onCustomerInputChange()" oninput="updateActiveSubBillBadge()" class="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-sm font-bold text-white placeholder-slate-400 focus:bg-slate-600 focus:ring-2 focus:ring-amber-400 focus:outline-none">
                                     <datalist id="customerDatalist"></datalist>
                                     <button type="button" onclick="promptNewCustomer()" title="เพิ่มชื่อลูกค้าที่พิมพ์ลงในรายการบิลทันที" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-lg text-xs font-bold transition shrink-0">
                                         <i class="fa-solid fa-user-plus"></i> ลูกค้าใหม่
                                     </button>
+                                    <button type="button" onclick="addSubBill()" title="ปิดบิลย่อยปัจจุบันและเปิดบิลย่อยใหม่ของลูกค้าคนนี้" class="px-3 py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 rounded-lg text-xs font-bold transition shrink-0 shadow">
+                                        <i class="fa-solid fa-file-circle-plus"></i> เพิ่มบิล
+                                    </button>
                                 </div>
                             </div>
-                            <div class="sm:col-span-4">
+                            <div class="sm:col-span-3">
                                 <label class="block text-[11px] font-medium text-slate-300 mb-1">
                                     <i class="fa-solid fa-percent text-rose-400 mr-1"></i> ส่วนลดลูกค้า (%)
                                 </label>
@@ -371,10 +379,10 @@
         <div class="bg-gradient-to-r from-indigo-900 via-slate-800 to-slate-900 text-white p-4 rounded-2xl shadow-md border border-indigo-700/50">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 
-                <!-- Filter View Dropdown -->
+                <!-- Filter View Dropdown & Sub-Bill Manager -->
                 <div class="flex flex-wrap items-center gap-3">
                     <div class="flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                        <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
                             <i class="fa-solid fa-users"></i>
                         </span>
                         <div>
@@ -385,13 +393,28 @@
                         </div>
                     </div>
 
-                    <!-- Customer Management Actions (Visible when a specific customer is selected) -->
-                    <div id="customerManageActions" class="hidden flex items-center gap-1.5 pt-3 sm:pt-4">
+                    <!-- Sub-Bill Selector Dropdown (Visible when a specific customer is selected) -->
+                    <div id="subBillFilterBox" class="hidden flex items-center gap-2">
+                        <div>
+                            <label class="block text-[10px] text-emerald-300 uppercase tracking-wider font-bold">
+                                <i class="fa-solid fa-file-invoice mr-0.5"></i> เลือกดู / คีย์ลงบิลย่อย
+                            </label>
+                            <select id="subBillFilterSelect" onchange="handleSubBillFilterChange()" class="bg-slate-800 border border-emerald-500/60 text-emerald-300 text-sm font-bold rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-emerald-400 focus:outline-none min-w-[165px]">
+                                <option value="ALL">📑 รวมทุกบิลย่อย</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Customer & Sub-Bill Management Actions (Visible when a specific customer is selected) -->
+                    <div id="customerManageActions" class="hidden flex flex-wrap items-center gap-1.5 pt-2 sm:pt-4">
                         <button type="button" onclick="openRenameCustomerModal()" title="แก้ไขชื่อลูกค้ารายนี้ทั้งหมด" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1 shadow">
                             <i class="fa-solid fa-pen"></i> แก้ไขชื่อ
                         </button>
+                        <button type="button" id="deleteSubBillBtn" onclick="deleteSelectedSubBill()" title="ลบเฉพาะบิลย่อยที่กำลังเลือกดูอยู่" class="hidden bg-orange-600 hover:bg-orange-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1 shadow">
+                            <i class="fa-solid fa-file-circle-xmark"></i> ลบบิลย่อยนี้
+                        </button>
                         <button type="button" onclick="deleteSelectedCustomerBill()" title="ลบบิลของลูกค้ารายนี้ทั้งหมด" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1 shadow">
-                            <i class="fa-solid fa-trash-can"></i> ลบบิลลูกค้านี้
+                            <i class="fa-solid fa-trash-can"></i> ลบลูกค้านี้ทั้งหมด
                         </button>
                     </div>
                 </div>
@@ -539,6 +562,7 @@
                             <tr>
                                 <th class="py-2.5 px-3">เวลาที่บันทึก</th>
                                 <th class="py-2.5 px-3">ชื่อลูกค้า</th>
+                                <th class="py-2.5 px-3 text-center">บิลย่อย</th>
                                 <th class="py-2.5 px-3">ประเภท</th>
                                 <th class="py-2.5 px-3 text-center">หมายเลข</th>
                                 <th class="py-2.5 px-3 text-right">จำนวนเงิน (บาท)</th>
@@ -566,8 +590,115 @@
         let specialRules = [];
         let historyLogs = [];
         let customerSettings = {}; // Store discount % per customer: { "ชื่อลูกค้า": 25 }
+        let customerSubBillState = {}; // Store active sub-bill number per customer: { "ชื่อลูกค้า": 1 }
         let selectedCustomerFilter = 'ALL';
+        let selectedSubBillFilter = 'ALL';
         let isSyncing = false;
+
+        // =========================================================================
+        // INSTANT LOCAL-FIRST & SMART SYNC ENGINE STATE
+        // =========================================================================
+        const LOCAL_STORAGE_KEY = 'nexbill_instant_state_v1';
+        let hasUnsavedChanges = false;
+        let lastLocalEditTime = 0;
+        let debounceSaveTimer = null;
+        let grid2DInitialized = false;
+        const DEBOUNCE_DELAY_MS = 2200;
+        const SYNC_LOCK_MS = 8000;
+
+        function buildCurrentPayload(timestampOverride = null) {
+            syncGlobalDictionariesFromLogs();
+            return {
+                timestamp: timestampOverride || Date.now(),
+                data2DTop,
+                data2DBottom,
+                data3DDirect,
+                data3DTod,
+                specialRules,
+                historyLogs,
+                customerSettings,
+                customerSubBillState,
+                limits: {
+                    l2DTop: parseFloat(document.getElementById('limit2DTop').value) || 500,
+                    l2DBottom: parseFloat(document.getElementById('limit2DBottom').value) || 500,
+                    l3DDirect: parseFloat(document.getElementById('limit3DDirect').value) || 50,
+                    l3DTod: parseFloat(document.getElementById('limit3DTod').value) || 50,
+                    h2DTop: parseFloat(document.getElementById('halfLimit2DTop').value) || 250,
+                    h2DBottom: parseFloat(document.getElementById('halfLimit2DBottom').value) || 250,
+                    h3DDirect: parseFloat(document.getElementById('halfLimit3DDirect').value) || 25,
+                    h3DTod: parseFloat(document.getElementById('halfLimit3DTod').value) || 25
+                }
+            };
+        }
+
+        function saveToLocalStorageInstant(timestampOverride = null) {
+            try {
+                const payload = buildCurrentPayload(timestampOverride);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.warn('LocalStorage write warning:', err);
+            }
+        }
+
+        function applyStatePayload(json) {
+            specialRules = json.specialRules || [];
+            historyLogs = json.historyLogs || [];
+            customerSettings = json.customerSettings || {};
+            customerSubBillState = json.customerSubBillState || {};
+
+            if (historyLogs.length === 0 && (json.data2DTop || json.data2DBottom || json.data3DDirect || json.data3DTod)) {
+                data2DTop = json.data2DTop || {};
+                data2DBottom = json.data2DBottom || {};
+                data3DDirect = json.data3DDirect || {};
+                data3DTod = json.data3DTod || {};
+            } else {
+                syncGlobalDictionariesFromLogs();
+            }
+
+            if (json.limits) {
+                if (document.activeElement?.id !== 'limit2DTop') document.getElementById('limit2DTop').value = json.limits.l2DTop ?? 500;
+                if (document.activeElement?.id !== 'limit2DBottom') document.getElementById('limit2DBottom').value = json.limits.l2DBottom ?? 500;
+                if (document.activeElement?.id !== 'limit3DDirect') document.getElementById('limit3DDirect').value = json.limits.l3DDirect ?? 50;
+                if (document.activeElement?.id !== 'limit3DTod') document.getElementById('limit3DTod').value = json.limits.l3DTod ?? 50;
+                if (document.activeElement?.id !== 'halfLimit2DTop') document.getElementById('halfLimit2DTop').value = json.limits.h2DTop ?? 250;
+                if (document.activeElement?.id !== 'halfLimit2DBottom') document.getElementById('halfLimit2DBottom').value = json.limits.h2DBottom ?? 250;
+                if (document.activeElement?.id !== 'halfLimit3DDirect') document.getElementById('halfLimit3DDirect').value = json.limits.h3DDirect ?? 25;
+                if (document.activeElement?.id !== 'halfLimit3DTod') document.getElementById('halfLimit3DTod').value = json.limits.h3DTod ?? 25;
+            }
+        }
+
+        function restoreFromLocalStorageIfAvailable() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return false;
+                const saved = JSON.parse(raw);
+                if (!saved || typeof saved !== 'object') return false;
+                applyStatePayload(saved);
+                updateCustomerDropdowns();
+                updateScopeLabelsAndButtons();
+                renderRulesList();
+                renderTables();
+                return true;
+            } catch (err) {
+                console.warn('LocalStorage read warning:', err);
+                return false;
+            }
+        }
+
+        function markLocalMutationAndScheduleSync() {
+            const editTs = Date.now();
+            hasUnsavedChanges = true;
+            lastLocalEditTime = editTs;
+            saveToLocalStorageInstant(editTs);
+            updateSyncStatusBadge(true, "มีข้อมูลใหม่รอซิงค์ (บันทึกในเครื่องแล้ว)");
+
+            if (debounceSaveTimer) {
+                clearTimeout(debounceSaveTimer);
+            }
+            debounceSaveTimer = setTimeout(() => {
+                saveToGoogleSheets();
+            }, DEBOUNCE_DELAY_MS);
+        }
 
         // UI Helpers: Toast & Confirm
         function showToast(message, type = 'info') {
@@ -623,8 +754,80 @@
             };
         }
 
-        // Rebuild aggregated data dictionaries from historyLogs so customer filtering & deletions stay 100% consistent
-        function getAggregatedData(filterCustomer = 'ALL') {
+        // Sub-Bill Helpers
+        function getMaxSubBillForCustomer(customerName) {
+            const cust = (customerName || 'เจ้ามือ').trim() || 'เจ้ามือ';
+            let maxExisting = 1;
+            historyLogs.forEach(item => {
+                if ((item.customer || 'เจ้ามือ') === cust && item.subBill) {
+                    const sb = parseInt(item.subBill, 10);
+                    if (!isNaN(sb) && sb > maxExisting) maxExisting = sb;
+                }
+            });
+            const stateVal = customerSubBillState[cust] ? parseInt(customerSubBillState[cust], 10) : 1;
+            return Math.max(maxExisting, stateVal || 1);
+        }
+
+        function getCurrentSubBill(customerName) {
+            const cust = (customerName || 'เจ้ามือ').trim() || 'เจ้ามือ';
+            if (selectedCustomerFilter === cust && selectedSubBillFilter !== 'ALL') {
+                return parseInt(selectedSubBillFilter, 10) || 1;
+            }
+            const maxSb = getMaxSubBillForCustomer(cust);
+            customerSubBillState[cust] = maxSb;
+            return maxSb;
+        }
+
+        function updateActiveSubBillBadge() {
+            const input = document.getElementById('inputCustomerName');
+            const badge = document.getElementById('activeSubBillBadge');
+            if (!input || !badge) return;
+            const cust = input.value.trim() || 'เจ้ามือ';
+            const subBillNo = getCurrentSubBill(cust);
+
+            if (selectedCustomerFilter === cust && selectedSubBillFilter !== 'ALL') {
+                badge.className = "text-[11px] bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded font-bold";
+                badge.textContent = `โหมดคีย์เพิ่มลง: บิลย่อยที่ #${subBillNo}`;
+            } else {
+                badge.className = "text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded font-bold";
+                badge.textContent = `กำลังคีย์ลง: บิลย่อยที่ #${subBillNo}`;
+            }
+        }
+
+        function addSubBill() {
+            const input = document.getElementById('inputCustomerName');
+            const custName = input.value.trim() || 'เจ้ามือ';
+            if (!input.value.trim()) input.value = custName;
+
+            const maxSub = getMaxSubBillForCustomer(custName);
+            const hasItemsInMaxSub = historyLogs.some(
+                h => (h.customer || 'เจ้ามือ') === custName && (parseInt(h.subBill, 10) || 1) === maxSub
+            );
+
+            if (!hasItemsInMaxSub) {
+                showToast(`บิลย่อยที่ #${maxSub} ของ "${custName}" ยังไม่มีรายการคีย์ กรุณาคีย์เลขก่อนเพิ่มบิลใหม่`, 'warning');
+                document.getElementById('inputNum2D')?.focus();
+                return;
+            }
+
+            const nextSub = maxSub + 1;
+            customerSubBillState[custName] = nextSub;
+
+            if (selectedCustomerFilter === custName) {
+                selectedSubBillFilter = String(nextSub);
+            }
+
+            updateCustomerDropdowns();
+            updateScopeLabelsAndButtons();
+            updateActiveSubBillBadge();
+            renderTables();
+            markLocalMutationAndScheduleSync();
+            showToast(`บันทึกบิลย่อยที่ #${maxSub} และเปิด "บิลย่อยที่ #${nextSub}" ของ "${custName}" เรียบร้อย!`, 'success');
+            document.getElementById('inputNum2D')?.focus();
+        }
+
+        // Rebuild aggregated data dictionaries from historyLogs so customer & sub-bill filtering stay 100% consistent
+        function getAggregatedData(filterCustomer = 'ALL', filterSubBill = 'ALL') {
             const agg2DTop = {};
             const agg2DBottom = {};
             const agg3DDirect = {};
@@ -633,6 +836,11 @@
             historyLogs.forEach(item => {
                 const cust = item.customer || 'เจ้ามือ';
                 if (filterCustomer !== 'ALL' && cust !== filterCustomer) return;
+
+                if (filterCustomer !== 'ALL' && filterSubBill !== 'ALL') {
+                    const itemSb = String(parseInt(item.subBill, 10) || 1);
+                    if (itemSb !== String(filterSubBill)) return;
+                }
 
                 if (item.type === '2 ตัวบน') {
                     agg2DTop[item.number] = (agg2DTop[item.number] || 0) + item.amount;
@@ -649,14 +857,53 @@
         }
 
         function syncGlobalDictionariesFromLogs() {
-            const { agg2DTop, agg2DBottom, agg3DDirect, agg3DTod } = getAggregatedData('ALL');
+            const { agg2DTop, agg2DBottom, agg3DDirect, agg3DTod } = getAggregatedData('ALL', 'ALL');
             data2DTop = agg2DTop;
             data2DBottom = agg2DBottom;
             data3DDirect = agg3DDirect;
             data3DTod = agg3DTod;
         }
 
-        // Customer List & UI Sync
+        // Customer & Sub-Bill Dropdowns Sync
+        function updateSubBillDropdown() {
+            const subBillBox = document.getElementById('subBillFilterBox');
+            const subBillSelect = document.getElementById('subBillFilterSelect');
+            if (!subBillBox || !subBillSelect) return;
+
+            if (selectedCustomerFilter === 'ALL') {
+                subBillBox.classList.add('hidden');
+                selectedSubBillFilter = 'ALL';
+                return;
+            }
+
+            subBillBox.classList.remove('hidden');
+            const maxSb = getMaxSubBillForCustomer(selectedCustomerFilter);
+            const sbSet = new Set();
+            for (let i = 1; i <= maxSb; i++) sbSet.add(i);
+
+            historyLogs.forEach(item => {
+                if ((item.customer || 'เจ้ามือ') === selectedCustomerFilter) {
+                    sbSet.add(parseInt(item.subBill, 10) || 1);
+                }
+            });
+
+            const sortedSbs = Array.from(sbSet).sort((a, b) => a - b);
+            const prevSb = selectedSubBillFilter;
+
+            subBillSelect.innerHTML = `<option value="ALL">📑 รวมทุกบิลย่อย (${sortedSbs.length} บิล)</option>` +
+                sortedSbs.map(sb => {
+                    const count = historyLogs.filter(h => (h.customer || 'เจ้ามือ') === selectedCustomerFilter && (parseInt(h.subBill, 10) || 1) === sb).length;
+                    return `<option value="${sb}">🧾 บิลย่อยที่ #${sb} (${count} รายการ)</option>`;
+                }).join('');
+
+            if (prevSb === 'ALL' || sortedSbs.includes(parseInt(prevSb, 10))) {
+                subBillSelect.value = prevSb;
+            } else {
+                selectedSubBillFilter = 'ALL';
+                subBillSelect.value = 'ALL';
+            }
+        }
+
         function updateCustomerDropdowns() {
             const customerSet = new Set(['เจ้ามือ']);
             historyLogs.forEach(item => {
@@ -687,17 +934,21 @@
                     filterSelect.value = prevVal;
                 } else {
                     selectedCustomerFilter = 'ALL';
+                    selectedSubBillFilter = 'ALL';
                     filterSelect.value = 'ALL';
                 }
             }
+
+            updateSubBillDropdown();
+            updateActiveSubBillBadge();
         }
 
         function onCustomerInputChange() {
             const custName = document.getElementById('inputCustomerName').value.trim() || 'เจ้ามือ';
-            // Load saved discount for this customer if available
             if (customerSettings[custName] !== undefined) {
                 document.getElementById('inputCustomerDiscount').value = customerSettings[custName];
             }
+            updateActiveSubBillBadge();
         }
 
         function promptNewCustomer() {
@@ -716,17 +967,11 @@
             } else {
                 document.getElementById('inputCustomerDiscount').value = customerSettings[newCustName];
             }
+            getCurrentSubBill(newCustName);
 
             updateCustomerDropdowns();
-
-            // สลับตัวกรองตารางไปที่บิลลูกค้าใหม่ทันทีเพื่อพร้อมคีย์ยอด
-            const filterSelect = document.getElementById('customerFilterSelect');
-            if (filterSelect) {
-                filterSelect.value = newCustName;
-                handleCustomerFilterChange();
-            }
-
-            saveToGoogleSheets();
+            handleCustomerFilterChange();
+            markLocalMutationAndScheduleSync();
             showToast(`สร้างและเลือกบิลของ "${newCustName}" เรียบร้อยแล้ว`, 'success');
             document.getElementById('inputNum2D')?.focus();
         }
@@ -735,32 +980,118 @@
             const custName = document.getElementById('inputCustomerName').value.trim() || 'เจ้ามือ';
             const disc = parseFloat(document.getElementById('inputCustomerDiscount').value) || 0;
             customerSettings[custName] = disc;
-            saveToGoogleSheets();
+            markLocalMutationAndScheduleSync();
         }
 
-        function handleCustomerFilterChange() {
-            const select = document.getElementById('customerFilterSelect');
-            selectedCustomerFilter = select.value;
-
+        function updateScopeLabelsAndButtons() {
             const labels = document.querySelectorAll('.filter-scope-label');
             const badge = document.getElementById('historyFilterBadge');
             const manageBox = document.getElementById('customerManageActions');
+            const delSubBillBtn = document.getElementById('deleteSubBillBtn');
 
             if (selectedCustomerFilter === 'ALL') {
                 labels.forEach(el => el.textContent = '(ทั้งหมด)');
                 if (badge) badge.textContent = 'แสดง: ทั้งหมด';
                 if (manageBox) manageBox.classList.add('hidden');
+                if (delSubBillBtn) delSubBillBtn.classList.add('hidden');
             } else {
-                labels.forEach(el => el.textContent = `(${selectedCustomerFilter})`);
-                if (badge) badge.textContent = `แสดงเฉพาะ: ${selectedCustomerFilter}`;
                 if (manageBox) manageBox.classList.remove('hidden');
-                
-                // Sync input customer name & round title convenience
+                if (selectedSubBillFilter === 'ALL') {
+                    labels.forEach(el => el.textContent = `(${selectedCustomerFilter} - ทุกบิล)`);
+                    if (badge) badge.textContent = `แสดงเฉพาะ: ${selectedCustomerFilter} (รวมทุกบิลย่อย)`;
+                    if (delSubBillBtn) delSubBillBtn.classList.add('hidden');
+                } else {
+                    labels.forEach(el => el.textContent = `(${selectedCustomerFilter} #${selectedSubBillFilter})`);
+                    if (badge) badge.textContent = `แสดงเฉพาะ: ${selectedCustomerFilter} - บิลย่อยที่ #${selectedSubBillFilter}`;
+                    if (delSubBillBtn) delSubBillBtn.classList.remove('hidden');
+                }
+            }
+        }
+
+        function handleCustomerFilterChange() {
+            const select = document.getElementById('customerFilterSelect');
+            selectedCustomerFilter = select.value;
+            selectedSubBillFilter = 'ALL';
+
+            if (selectedCustomerFilter !== 'ALL') {
                 document.getElementById('inputCustomerName').value = selectedCustomerFilter;
                 onCustomerInputChange();
             }
 
+            updateSubBillDropdown();
+            updateScopeLabelsAndButtons();
+            updateActiveSubBillBadge();
             renderTables();
+        }
+
+        function handleSubBillFilterChange() {
+            const subSelect = document.getElementById('subBillFilterSelect');
+            selectedSubBillFilter = subSelect ? subSelect.value : 'ALL';
+
+            if (selectedCustomerFilter !== 'ALL') {
+                document.getElementById('inputCustomerName').value = selectedCustomerFilter;
+            }
+
+            updateScopeLabelsAndButtons();
+            updateActiveSubBillBadge();
+            renderTables();
+
+            if (selectedSubBillFilter !== 'ALL') {
+                showToast(`สลับไปดูและคีย์เพิ่มลง "บิลย่อยที่ #${selectedSubBillFilter}" ของ ${selectedCustomerFilter}`, 'info');
+            }
+        }
+
+        function deleteSelectedSubBill() {
+            if (selectedCustomerFilter === 'ALL' || selectedSubBillFilter === 'ALL') return;
+            const custName = selectedCustomerFilter;
+            const targetSb = parseInt(selectedSubBillFilter, 10);
+            const sbLogs = historyLogs.filter(
+                h => (h.customer || 'เจ้ามือ') === custName && (parseInt(h.subBill, 10) || 1) === targetSb
+            );
+
+            showConfirmModal(
+                `คุณต้องการลบเฉพาะ "บิลย่อยที่ #${targetSb}" ของลูกค้า "${custName}" (${sbLogs.length} รายการ) หรือไม่? บิลย่อยลำดับถัดไปจะเลื่อนขึ้นมาแทนที่ทันที`,
+                () => {
+                    // 1. ลบรายการในบิลย่อยที่เลือก
+                    historyLogs = historyLogs.filter(
+                        h => !((h.customer || 'เจ้ามือ') === custName && (parseInt(h.subBill, 10) || 1) === targetSb)
+                    );
+
+                    // 2. เลื่อนลำดับบิลย่อยที่มากกว่า targetSb ลงมา 1 ลำดับ (เช่น #2 -> #1, #3 -> #2)
+                    historyLogs.forEach(item => {
+                        if ((item.customer || 'เจ้ามือ') === custName) {
+                            const currentSb = parseInt(item.subBill, 10) || 1;
+                            if (currentSb > targetSb) {
+                                item.subBill = currentSb - 1;
+                            }
+                        }
+                    });
+
+                    // 3. ปรับสถานะเลขบิลย่อยล่าสุดของลูกค้าคนนี้ให้ลดลง 1 (ไม่ต่ำกว่า 1)
+                    const currentMaxState = customerSubBillState[custName] ? parseInt(customerSubBillState[custName], 10) : 1;
+                    let remainingMax = 1;
+                    historyLogs.forEach(item => {
+                        if ((item.customer || 'เจ้ามือ') === custName) {
+                            const sb = parseInt(item.subBill, 10) || 1;
+                            if (sb > remainingMax) remainingMax = sb;
+                        }
+                    });
+                    customerSubBillState[custName] = Math.max(1, remainingMax, currentMaxState - 1);
+
+                    // 4. หากยังมีบิลย่อยเลื่อนขึ้นมาแทนที่ลำดับเดิม ให้เลือกดูลำดับนั้นต่อทันที
+                    const hasReplacedBill = historyLogs.some(
+                        h => (h.customer || 'เจ้ามือ') === custName && (parseInt(h.subBill, 10) || 1) === targetSb
+                    );
+                    selectedSubBillFilter = hasReplacedBill ? String(targetSb) : 'ALL';
+
+                    updateCustomerDropdowns();
+                    updateScopeLabelsAndButtons();
+                    updateActiveSubBillBadge();
+                    markLocalMutationAndScheduleSync();
+                    renderTables();
+                    showToast(`ลบบิลย่อยที่ #${targetSb} และเลื่อนลำดับบิลถัดไปขึ้นมาแทนที่เรียบร้อยแล้ว`, 'success');
+                }
+            );
         }
 
         // Modal Helpers for Editing / Deleting Customer Bills & Single Entries
@@ -802,17 +1133,19 @@
                     return;
                 }
 
-                // Update all logs matching oldName
                 historyLogs.forEach(item => {
                     if ((item.customer || 'เจ้ามือ') === oldName) {
                         item.customer = newName;
                     }
                 });
 
-                // Transfer customer discount setting
                 if (customerSettings[oldName] !== undefined) {
                     customerSettings[newName] = customerSettings[oldName];
                     delete customerSettings[oldName];
+                }
+                if (customerSubBillState[oldName] !== undefined) {
+                    customerSubBillState[newName] = customerSubBillState[oldName];
+                    delete customerSubBillState[oldName];
                 }
 
                 selectedCustomerFilter = newName;
@@ -820,7 +1153,7 @@
                 closeEditModal();
                 updateCustomerDropdowns();
                 handleCustomerFilterChange();
-                saveToGoogleSheets();
+                markLocalMutationAndScheduleSync();
                 showToast(`เปลี่ยนชื่อ "${oldName}" เป็น "${newName}" เรียบร้อยแล้ว`, 'success');
             };
         }
@@ -835,11 +1168,13 @@
                 () => {
                     historyLogs = historyLogs.filter(h => (h.customer || 'เจ้ามือ') !== custName);
                     delete customerSettings[custName];
+                    delete customerSubBillState[custName];
                     selectedCustomerFilter = 'ALL';
+                    selectedSubBillFilter = 'ALL';
                     document.getElementById('inputCustomerName').value = 'เจ้ามือ';
                     updateCustomerDropdowns();
                     handleCustomerFilterChange();
-                    saveToGoogleSheets();
+                    markLocalMutationAndScheduleSync();
                     showToast(`ลบบิลของ "${custName}" เรียบร้อยแล้ว`, 'success');
                 }
             );
@@ -859,9 +1194,15 @@
 
             titleEl.innerHTML = `<i class="fa-solid fa-pen-to-square text-indigo-600"></i> แก้ไขรายการคีย์`;
             bodyEl.innerHTML = `
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อลูกค้า</label>
-                    <input type="text" id="editItemCustomer" list="customerDatalist" value="${item.customer || 'เจ้ามือ'}" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อลูกค้า</label>
+                        <input type="text" id="editItemCustomer" list="customerDatalist" value="${item.customer || 'เจ้ามือ'}" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">บิลย่อยที่ #</label>
+                        <input type="number" id="editItemSubBill" min="1" value="${item.subBill || 1}" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold text-center text-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
@@ -889,6 +1230,7 @@
 
             saveBtn.onclick = () => {
                 const newCust = document.getElementById('editItemCustomer').value.trim() || 'เจ้ามือ';
+                const newSubBill = Math.max(1, parseInt(document.getElementById('editItemSubBill').value, 10) || 1);
                 const newType = document.getElementById('editItemType').value;
                 let newNum = document.getElementById('editItemNumber').value.trim();
                 const newAmount = parseFloat(document.getElementById('editItemAmount').value) || 0;
@@ -909,88 +1251,82 @@
                 };
 
                 item.customer = newCust;
+                item.subBill = newSubBill;
                 item.type = newType;
                 item.number = newNum;
                 item.amount = newAmount;
                 item.statusTag = getRuleStatusTag(newNum, typeCatMap[newType] || '2DTop');
 
+                if (newSubBill > (customerSubBillState[newCust] || 1)) {
+                    customerSubBillState[newCust] = newSubBill;
+                }
+
                 closeEditModal();
                 updateCustomerDropdowns();
-                saveToGoogleSheets();
+                markLocalMutationAndScheduleSync();
                 renderTables();
                 showToast('แก้ไขรายการเรียบร้อยแล้ว', 'success');
             };
         }
 
-        // Google Sheets Sync Functions
-        async function fetchFromGoogleSheets() {
+        // Google Sheets Sync Functions (With Sync Lock & Debounce Support)
+        async function fetchFromGoogleSheets(forceIgnoreLock = false) {
             if (isSyncing) return;
+            if (!forceIgnoreLock) {
+                const withinLockWindow = (Date.now() - lastLocalEditTime) < SYNC_LOCK_MS;
+                if (hasUnsavedChanges || debounceSaveTimer !== null || withinLockWindow) {
+                    return;
+                }
+            }
+
             isSyncing = true;
             try {
                 const response = await fetch(GOOGLE_SCRIPT_URL);
                 const json = await response.json();
                 if (json && json.timestamp) {
-                    specialRules = json.specialRules || [];
-                    historyLogs = json.historyLogs || [];
-                    customerSettings = json.customerSettings || {};
-
-                    if (historyLogs.length === 0 && (json.data2DTop || json.data2DBottom || json.data3DDirect || json.data3DTod)) {
-                        data2DTop = json.data2DTop || {};
-                        data2DBottom = json.data2DBottom || {};
-                        data3DDirect = json.data3DDirect || {};
-                        data3DTod = json.data3DTod || {};
-                    } else {
-                        syncGlobalDictionariesFromLogs();
+                    if (!forceIgnoreLock && (hasUnsavedChanges || (Date.now() - lastLocalEditTime) < SYNC_LOCK_MS)) {
+                        return;
                     }
 
-                    if (json.limits) {
-                        if (document.activeElement.id !== 'limit2DTop') document.getElementById('limit2DTop').value = json.limits.l2DTop || 500;
-                        if (document.activeElement.id !== 'limit2DBottom') document.getElementById('limit2DBottom').value = json.limits.l2DBottom || 500;
-                        if (document.activeElement.id !== 'limit3DDirect') document.getElementById('limit3DDirect').value = json.limits.l3DDirect || 50;
-                        if (document.activeElement.id !== 'limit3DTod') document.getElementById('limit3DTod').value = json.limits.l3DTod || 50;
-                        if (document.activeElement.id !== 'halfLimit2DTop') document.getElementById('halfLimit2DTop').value = json.limits.h2DTop !== undefined ? json.limits.h2DTop : 250;
-                        if (document.activeElement.id !== 'halfLimit2DBottom') document.getElementById('halfLimit2DBottom').value = json.limits.h2DBottom !== undefined ? json.limits.h2DBottom : 250;
-                        if (document.activeElement.id !== 'halfLimit3DDirect') document.getElementById('halfLimit3DDirect').value = json.limits.h3DDirect !== undefined ? json.limits.h3DDirect : 25;
-                        if (document.activeElement.id !== 'halfLimit3DTod') document.getElementById('halfLimit3DTod').value = json.limits.h3DTod !== undefined ? json.limits.h3DTod : 25;
+                    const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                    if (localRaw && !forceIgnoreLock) {
+                        try {
+                            const localParsed = JSON.parse(localRaw);
+                            if (localParsed && Number(localParsed.timestamp) > Number(json.timestamp)) {
+                                return;
+                            }
+                        } catch (_) {}
                     }
+
+                    applyStatePayload(json);
+                    saveToLocalStorageInstant(json.timestamp);
 
                     updateCustomerDropdowns();
+                    updateScopeLabelsAndButtons();
                     renderRulesList();
                     renderTables();
                     updateSyncStatusBadge(true, "ซิงค์กับ Google Sheets เรียบร้อย");
                 }
             } catch (error) {
                 console.error("Fetch sync error:", error);
-                updateSyncStatusBadge(false, "ออฟไลน์ / การเชื่อมต่อขัดข้อง");
+                updateSyncStatusBadge(false, "ออฟไลน์ / ใช้ข้อมูลในเครื่องชั่วคราว");
             } finally {
                 isSyncing = false;
             }
         }
 
         async function saveToGoogleSheets() {
-            syncGlobalDictionariesFromLogs();
-            const payload = {
-                timestamp: Date.now(),
-                data2DTop,
-                data2DBottom,
-                data3DDirect,
-                data3DTod,
-                specialRules,
-                historyLogs,
-                customerSettings,
-                limits: {
-                    l2DTop: parseFloat(document.getElementById('limit2DTop').value) || 500,
-                    l2DBottom: parseFloat(document.getElementById('limit2DBottom').value) || 500,
-                    l3DDirect: parseFloat(document.getElementById('limit3DDirect').value) || 50,
-                    l3DTod: parseFloat(document.getElementById('limit3DTod').value) || 50,
-                    h2DTop: parseFloat(document.getElementById('halfLimit2DTop').value) || 250,
-                    h2DBottom: parseFloat(document.getElementById('halfLimit2DBottom').value) || 250,
-                    h3DDirect: parseFloat(document.getElementById('halfLimit3DDirect').value) || 25,
-                    h3DTod: parseFloat(document.getElementById('halfLimit3DTod').value) || 25
-                }
-            };
+            if (debounceSaveTimer) {
+                clearTimeout(debounceSaveTimer);
+                debounceSaveTimer = null;
+            }
 
-            updateSyncStatusBadge(true, "กำลังบันทึกข้อมูลไปที่ Google Sheets...");
+            const sentAt = Date.now();
+            lastLocalEditTime = sentAt;
+            const payload = buildCurrentPayload(sentAt);
+            saveToLocalStorageInstant(sentAt);
+
+            updateSyncStatusBadge(true, "กำลังส่งยอดขึ้น Google Sheets...");
             try {
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
@@ -998,20 +1334,34 @@
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
+                if (lastLocalEditTime === sentAt && debounceSaveTimer === null) {
+                    hasUnsavedChanges = false;
+                }
                 updateSyncStatusBadge(true, "บันทึกและซิงค์ข้อมูลถาวรสำเร็จ");
             } catch (error) {
                 console.error("Save sync error:", error);
-                updateSyncStatusBadge(false, "บันทึกไม่สำเร็จ (ตรวจสอบเน็ต)");
+                hasUnsavedChanges = true;
+                updateSyncStatusBadge(false, "รอส่งซ้ำ (เก็บในเครื่องแล้ว)");
             }
         }
 
         function forceSyncNow() {
-            fetchFromGoogleSheets();
+            if (debounceSaveTimer) {
+                clearTimeout(debounceSaveTimer);
+                debounceSaveTimer = null;
+            }
+            if (hasUnsavedChanges) {
+                saveToGoogleSheets().then(() => {
+                    setTimeout(() => fetchFromGoogleSheets(true), 600);
+                });
+            } else {
+                fetchFromGoogleSheets(true);
+            }
             showToast('กำลังซิงค์ข้อมูลล่าสุด...', 'info');
         }
 
         function triggerAutoSave() {
-            saveToGoogleSheets();
+            markLocalMutationAndScheduleSync();
             renderTables();
         }
 
@@ -1070,7 +1420,7 @@
             document.getElementById('ruleNum').value = '';
             document.querySelector('input[name="rulePermMode"][value="none"]').checked = true;
             
-            saveToGoogleSheets();
+            markLocalMutationAndScheduleSync();
             renderRulesList();
             renderTables();
             showToast('เพิ่มกฎจ่ายครึ่งราคาเรียบร้อย', 'success');
@@ -1078,7 +1428,7 @@
 
         function deleteSpecialRule(id) {
             specialRules = specialRules.filter(r => r.id !== id);
-            saveToGoogleSheets();
+            markLocalMutationAndScheduleSync();
             renderRulesList();
             renderTables();
         }
@@ -1134,6 +1484,7 @@
             const customerName = document.getElementById('inputCustomerName').value.trim() || 'เจ้ามือ';
             const discountPct = parseFloat(document.getElementById('inputCustomerDiscount').value) || 0;
             customerSettings[customerName] = discountPct;
+            const subBillNo = getCurrentSubBill(customerName);
 
             let num = numInput.value.trim();
             if (num.length === 1) num = '0' + num;
@@ -1155,23 +1506,22 @@
 
             numsToProcess.forEach(n => {
                 if (topPrice > 0) {
-                    addHistoryLog('2 ตัวบน', n, topPrice, getRuleStatusTag(n, '2DTop'), customerName);
+                    addHistoryLog('2 ตัวบน', n, topPrice, getRuleStatusTag(n, '2DTop'), customerName, subBillNo);
                 }
                 if (bottomPrice > 0) {
-                    addHistoryLog('2 ตัวล่าง', n, bottomPrice, getRuleStatusTag(n, '2DBottom'), customerName);
+                    addHistoryLog('2 ตัวล่าง', n, bottomPrice, getRuleStatusTag(n, '2DBottom'), customerName, subBillNo);
                 }
             });
 
-            // คงสถานะติ๊กถูก "ตัวกลับ" (input2DReverse) ไว้ต่อเนื่องจนกว่าผู้ใช้จะกดติ๊กออกเอง
             numInput.value = '';
             topPriceInput.value = '';
             bottomPriceInput.value = '';
             numInput.focus();
 
             updateCustomerDropdowns();
-            saveToGoogleSheets();
+            markLocalMutationAndScheduleSync();
             renderTables();
-            showToast(`บันทึกเลข ${numsToProcess.join(', ')} (${customerName})`, 'success');
+            showToast(`บันทึกเลข ${numsToProcess.join(', ')} (${customerName} - บิล #${subBillNo})`, 'success');
         }
 
         function getPermutations(str) {
@@ -1187,7 +1537,6 @@
             return [...new Set(permutations)];
         }
 
-        // สร้างชุดเลข 3 ตัวกลับ (3 ประตู) เช่น 112 -> [112, 121, 211]
         function get3DReverseSet(str) {
             const perms = getPermutations(str);
             return perms.slice(0, 3);
@@ -1214,6 +1563,7 @@
             const customerName = document.getElementById('inputCustomerName').value.trim() || 'เจ้ามือ';
             const discountPct = parseFloat(document.getElementById('inputCustomerDiscount').value) || 0;
             customerSettings[customerName] = discountPct;
+            const subBillNo = getCurrentSubBill(customerName);
 
             const num = numInput.value.trim();
             const directPrice = parseFloat(directPriceInput.value) || 0;
@@ -1234,30 +1584,30 @@
 
             numsToProcess.forEach(n => {
                 if (directPrice > 0) {
-                    addHistoryLog('3 ตัวตรง', n, directPrice, getRuleStatusTag(n, '3DDirect'), customerName);
+                    addHistoryLog('3 ตัวตรง', n, directPrice, getRuleStatusTag(n, '3DDirect'), customerName, subBillNo);
                 }
                 if (todPrice > 0) {
-                    addHistoryLog('3 ตัวโต๊ด', n, todPrice, getRuleStatusTag(n, '3DTod'), customerName);
+                    addHistoryLog('3 ตัวโต๊ด', n, todPrice, getRuleStatusTag(n, '3DTod'), customerName, subBillNo);
                 }
             });
 
-            // คงสถานะติ๊กถูก "3 ตัวกลับ" และ "6 กลับ" ไว้ต่อเนื่องจนกว่าผู้ใช้จะกดติ๊กออกเอง
             numInput.value = '';
             directPriceInput.value = '';
             todPriceInput.value = '';
             numInput.focus();
 
             updateCustomerDropdowns();
-            saveToGoogleSheets();
+            markLocalMutationAndScheduleSync();
             renderTables();
-            showToast(`บันทึกเลข ${numsToProcess.join(', ')} (${customerName})`, 'success');
+            showToast(`บันทึกเลข ${numsToProcess.join(', ')} (${customerName} - บิล #${subBillNo})`, 'success');
         }
 
-        function addHistoryLog(type, num, amount, statusTag, customer) {
+        function addHistoryLog(type, num, amount, statusTag, customer, subBill) {
             historyLogs.unshift({
                 id: Date.now() + Math.random(),
                 time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
                 customer: customer || 'เจ้ามือ',
+                subBill: subBill || 1,
                 type: type,
                 number: num,
                 amount: amount,
@@ -1268,14 +1618,14 @@
         function deleteHistoryItem(id) {
             historyLogs = historyLogs.filter(h => h.id !== id);
             updateCustomerDropdowns();
-            saveToGoogleSheets();
+            markLocalMutationAndScheduleSync();
             renderTables();
             showToast('ลบรายการเรียบร้อยแล้ว', 'info');
         }
 
-        // Render Tables (Respects selectedCustomerFilter)
+        // Render Tables (Instant Partial DOM Update for 2D Grids + Active Tab Optimization)
         function renderTables() {
-            const { agg2DTop, agg2DBottom, agg3DDirect, agg3DTod } = getAggregatedData(selectedCustomerFilter);
+            const { agg2DTop, agg2DBottom, agg3DDirect, agg3DTod } = getAggregatedData(selectedCustomerFilter, selectedSubBillFilter);
 
             render2DGrid('Top', agg2DTop, 'limit2DTop', 'halfLimit2DTop');
             render2DGrid('Bottom', agg2DBottom, 'limit2DBottom', 'halfLimit2DBottom');
@@ -1285,17 +1635,9 @@
             updateSummaries(agg2DTop, agg2DBottom, agg3DDirect, agg3DTod);
         }
 
-        function render2DGrid(type, dataObj, limitInputId, halfLimitInputId) {
-            const grid = document.getElementById(`grid2D${type}`);
-            const limit = parseFloat(document.getElementById(limitInputId).value) || 0;
-            const halfLimit = parseFloat(document.getElementById(halfLimitInputId)?.value) || 0;
-            const textElem = document.getElementById(`${limitInputId}Text`);
-            if (textElem) textElem.innerText = limit;
-            
-            if (!grid) return;
+        function build2DGridStructureOnce(type, grid) {
             grid.innerHTML = '';
 
-            // สร้างคอลัมน์แนวตั้ง 2 แถวแยกกัน (ซ้าย 00-49, ขวา 50-99) เพื่อไม่ให้ช่องทับซ้อนกัน
             const createColumnContainer = (startNum, endNum) => {
                 const colWrapper = document.createElement('div');
                 colWrapper.className = 'flex flex-col gap-2 bg-slate-50/70 p-2.5 rounded-xl border border-slate-200/80';
@@ -1307,28 +1649,17 @@
 
                 for (let i = startNum; i <= endNum; i++) {
                     const numStr = i.toString().padStart(2, '0');
-                    const amount = (dataObj && dataObj[numStr]) ? dataObj[numStr] : 0;
-                    
-                    // Check if this specific number is half-pay status
-                    const isHalf = getRuleStatusTag(numStr, type === 'Top' ? '2DTop' : '2DBottom') === 'HALF';
-                    const activeLimit = isHalf ? halfLimit : limit;
-                    const isOver = amount > activeLimit && activeLimit > 0;
+                    const cellId = `cell-2D${type}-${numStr}`;
 
                     const cell = document.createElement('div');
-                    cell.className = `px-3.5 py-2.5 min-h-[42px] rounded-lg border transition flex items-center justify-between shrink-0 ${
-                        isOver 
-                            ? 'bg-red-500 text-white border-red-600 shadow-sm font-bold' 
-                            : amount > 0 
-                                ? 'bg-emerald-50 text-emerald-900 border-emerald-300 font-semibold' 
-                                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    }`;
-
+                    cell.id = cellId;
+                    cell.className = 'px-3.5 py-2.5 min-h-[42px] rounded-lg border transition flex items-center justify-between shrink-0 bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
                     cell.innerHTML = `
-                        <span class="text-sm font-mono ${isOver ? 'text-white' : 'text-slate-700'} font-bold flex items-center gap-1.5">
+                        <span class="cell-num text-sm font-mono text-slate-700 font-bold flex items-center gap-1.5">
                             ${numStr}
-                            ${isHalf ? `<span class="text-[10px] px-1.5 py-0.2 rounded ${isOver ? 'bg-red-700 text-amber-200' : 'bg-amber-100 text-amber-700'}">ครึ่ง</span>` : ''}
+                            <span class="cell-half-badge hidden text-[10px] px-1.5 py-0.2 rounded">ครึ่ง</span>
                         </span>
-                        <span class="text-xs font-semibold ${isOver ? 'text-white' : amount > 0 ? 'text-emerald-700' : 'text-slate-400'}">${amount > 0 ? amount.toLocaleString() + ' ฿' : '-'}</span>
+                        <span class="cell-amt text-xs font-semibold text-slate-400">-</span>
                     `;
                     colWrapper.appendChild(cell);
                 }
@@ -1340,8 +1671,74 @@
             grid.appendChild(createColumnContainer(50, 99));
         }
 
+        function render2DGrid(type, dataObj, limitInputId, halfLimitInputId) {
+            const grid = document.getElementById(`grid2D${type}`);
+            const limit = parseFloat(document.getElementById(limitInputId).value) || 0;
+            const halfLimit = parseFloat(document.getElementById(halfLimitInputId)?.value) || 0;
+            const textElem = document.getElementById(`${limitInputId}Text`);
+            if (textElem) textElem.innerText = limit;
+
+            if (!grid) return;
+
+            if (!grid2DInitialized || !grid.querySelector(`#cell-2D${type}-00`)) {
+                build2DGridStructureOnce('Top', document.getElementById('grid2DTop') || grid);
+                build2DGridStructureOnce('Bottom', document.getElementById('grid2DBottom') || grid);
+                grid2DInitialized = true;
+            }
+
+            const typeCat = type === 'Top' ? '2DTop' : '2DBottom';
+
+            for (let i = 0; i < 100; i++) {
+                const numStr = i.toString().padStart(2, '0');
+                const cell = document.getElementById(`cell-2D${type}-${numStr}`);
+                if (!cell) continue;
+
+                const amount = (dataObj && dataObj[numStr]) ? dataObj[numStr] : 0;
+                const isHalf = getRuleStatusTag(numStr, typeCat) === 'HALF';
+                const activeLimit = isHalf ? halfLimit : limit;
+                const isOver = amount > activeLimit && activeLimit > 0;
+
+                const nextCellClass = `px-3.5 py-2.5 min-h-[42px] rounded-lg border transition flex items-center justify-between shrink-0 ${
+                    isOver
+                        ? 'bg-red-500 text-white border-red-600 shadow-sm font-bold'
+                        : amount > 0
+                            ? 'bg-emerald-50 text-emerald-900 border-emerald-300 font-semibold'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                }`;
+                if (cell.className !== nextCellClass) {
+                    cell.className = nextCellClass;
+                }
+
+                const numEl = cell.querySelector('.cell-num');
+                if (numEl) {
+                    const nextNumClass = `cell-num text-sm font-mono ${isOver ? 'text-white' : 'text-slate-700'} font-bold flex items-center gap-1.5`;
+                    if (numEl.className !== nextNumClass) numEl.className = nextNumClass;
+                }
+
+                const badgeEl = cell.querySelector('.cell-half-badge');
+                if (badgeEl) {
+                    if (isHalf) {
+                        badgeEl.classList.remove('hidden');
+                        const nextBadgeClass = `cell-half-badge text-[10px] px-1.5 py-0.2 rounded ${isOver ? 'bg-red-700 text-amber-200' : 'bg-amber-100 text-amber-700'}`;
+                        if (badgeEl.className !== nextBadgeClass) badgeEl.className = nextBadgeClass;
+                    } else if (!badgeEl.classList.contains('hidden')) {
+                        badgeEl.classList.add('hidden');
+                    }
+                }
+
+                const amtEl = cell.querySelector('.cell-amt');
+                if (amtEl) {
+                    const nextAmtText = amount > 0 ? amount.toLocaleString() + ' ฿' : '-';
+                    if (amtEl.textContent !== nextAmtText) amtEl.textContent = nextAmtText;
+
+                    const nextAmtClass = `cell-amt text-xs font-semibold ${isOver ? 'text-white' : amount > 0 ? 'text-emerald-700' : 'text-slate-400'}`;
+                    if (amtEl.className !== nextAmtClass) amtEl.className = nextAmtClass;
+                }
+            }
+        }
+
         function render3DTable(type, customDataObj = null) {
-            const { agg3DDirect, agg3DTod } = getAggregatedData(selectedCustomerFilter);
+            const { agg3DDirect, agg3DTod } = getAggregatedData(selectedCustomerFilter, selectedSubBillFilter);
             const dataObj = customDataObj || (type === 'Direct' ? agg3DDirect : agg3DTod);
             const limitInput = document.getElementById(`limit3D${type}`);
             const halfLimitInput = document.getElementById(`halfLimit3D${type}`);
@@ -1398,11 +1795,15 @@
                 const matchNumAndType = h.number === num && h.type === targetTypeLabel;
                 if (!matchNumAndType) return true;
                 if (selectedCustomerFilter === 'ALL') return false;
-                return (h.customer || 'เจ้ามือ') !== selectedCustomerFilter;
+                if ((h.customer || 'เจ้ามือ') !== selectedCustomerFilter) return true;
+                if (selectedSubBillFilter !== 'ALL') {
+                    return String(parseInt(h.subBill, 10) || 1) !== String(selectedSubBillFilter);
+                }
+                return false;
             });
 
             updateCustomerDropdowns();
-            saveToGoogleSheets();
+            markLocalMutationAndScheduleSync();
             renderTables();
             showToast(`ลบเลข ${num} (${targetTypeLabel}) เรียบร้อยแล้ว`, 'info');
         }
@@ -1411,15 +1812,21 @@
             const tbody = document.getElementById('historyTableBody');
             const countText = document.getElementById('historyCountText');
 
-            const filteredLogs = selectedCustomerFilter === 'ALL'
-                ? historyLogs
-                : historyLogs.filter(h => (h.customer || 'เจ้ามือ') === selectedCustomerFilter);
+            const filteredLogs = historyLogs.filter(h => {
+                if (selectedCustomerFilter !== 'ALL' && (h.customer || 'เจ้ามือ') !== selectedCustomerFilter) {
+                    return false;
+                }
+                if (selectedCustomerFilter !== 'ALL' && selectedSubBillFilter !== 'ALL') {
+                    return String(parseInt(h.subBill, 10) || 1) === String(selectedSubBillFilter);
+                }
+                return true;
+            });
 
             if (countText) countText.innerText = `${filteredLogs.length} รายการ`;
             if (!tbody) return;
 
             if (filteredLogs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400 text-xs">ยังไม่มีประวัติรายการที่คีย์</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-400 text-xs">ยังไม่มีประวัติรายการที่คีย์</td></tr>`;
                 return;
             }
 
@@ -1427,6 +1834,9 @@
                 <tr class="hover:bg-slate-50 border-b border-slate-100">
                     <td class="py-2 px-3 text-xs text-slate-500 font-mono">${item.time}</td>
                     <td class="py-2 px-3 text-xs font-bold text-indigo-700">${item.customer || 'เจ้ามือ'}</td>
+                    <td class="py-2 px-3 text-center">
+                        <span class="text-[11px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md font-bold">บิล #${item.subBill || 1}</span>
+                    </td>
                     <td class="py-2 px-3 text-xs font-bold text-slate-700">${item.type}</td>
                     <td class="py-2 px-3 text-center font-mono font-bold text-sm text-indigo-900">${item.number}</td>
                     <td class="py-2 px-3 text-right font-semibold text-slate-800">${item.amount.toLocaleString()} ฿</td>
@@ -1481,19 +1891,11 @@
         // =========================================================================
         // HELPER: NORMALIZE & GROUP 3-DIGIT TOD (PERMUTATION COMBINATION)
         // =========================================================================
-        /**
-         * แปลงเลข 3 ตัวโต๊ดให้เป็นรหัสชุดตัวเลขที่เรียงจากน้อยไปมาก (Canonical Key)
-         * เช่น "312", "231", "123" จะถูกจัดเป็นชุดเดียวกันคือ "123"
-         */
         function getCanonical3DTodKey(numStr) {
             if (!numStr || numStr.length !== 3) return numStr;
             return numStr.split('').sort().join('');
         }
 
-        /**
-         * รวมยอดเลข 3 ตัวโต๊ดที่เป็นชุดตัวเลขเดียวกันเข้าด้วยกัน
-         * พร้อมตรวจสอบว่าในชุดเลขกลับนั้นมีเลขใดติดสถานะจ่ายครึ่งราคา (HALF) หรือไม่
-         */
         function group3DTodByPermutationSet(raw3DTodObj) {
             const grouped = {};
             const halfMap = {};
@@ -1518,7 +1920,7 @@
         }
 
         // =========================================================================
-        // INDIVIDUAL CUSTOMER EXCEL EXPORT (COLORED & DISPLAYS ALL PURCHASED NUMBERS)
+        // INDIVIDUAL CUSTOMER EXCEL EXPORT (WITH SUB-BILL BREAKDOWN TABLE)
         // =========================================================================
         function is3DTodMatch(betNum, win3D) {
             if (!betNum || !win3D || betNum.length !== 3 || win3D.length !== 3) return false;
@@ -1528,7 +1930,6 @@
         }
 
         function exportCustomerBillExcel() {
-            // Determine target customer: either selected from filter dropdown, or currently typed in input box
             let targetCustomer = selectedCustomerFilter;
             if (targetCustomer === 'ALL') {
                 targetCustomer = document.getElementById('inputCustomerName').value.trim() || 'เจ้ามือ';
@@ -1548,7 +1949,6 @@
                 ? customerSettings[targetCustomer]
                 : (parseFloat(document.getElementById('inputCustomerDiscount').value) || 0);
 
-            // Standard payout rates (Half-pay rule cuts payout in half)
             const PAYOUT_RATES = {
                 '3 ตัวตรง': 900,
                 '3 ตัวโต๊ด': 150,
@@ -1556,11 +1956,13 @@
                 '2 ตัวล่าง': 90
             };
 
-            // Aggregate purchased numbers per category for this customer (1 customer = 1 bill)
-            const list3DDirect = {}; // { "123": { amount: 50, isHalf: false } }
+            const list3DDirect = {};
             const list3DTod = {};
             const list2DTop = {};
             const list2DBottom = {};
+
+            // Group logs by Sub-Bill
+            const subBillMap = {};
 
             custLogs.forEach(item => {
                 const targetMap =
@@ -1574,14 +1976,37 @@
                 }
                 targetMap[item.number].amount += item.amount;
                 if (item.statusTag === 'HALF') targetMap[item.number].isHalf = true;
+
+                // Track per sub-bill
+                const sbNo = parseInt(item.subBill, 10) || 1;
+                if (!subBillMap[sbNo]) {
+                    subBillMap[sbNo] = {
+                        subBillNo: sbNo,
+                        map3DDirect: {},
+                        map3DTod: {},
+                        map2DTop: {},
+                        map2DBottom: {}
+                    };
+                }
+                const sbCatMap =
+                    item.type === '3 ตัวตรง' ? subBillMap[sbNo].map3DDirect :
+                    item.type === '3 ตัวโต๊ด' ? subBillMap[sbNo].map3DTod :
+                    item.type === '2 ตัวบน' ? subBillMap[sbNo].map2DTop :
+                    subBillMap[sbNo].map2DBottom;
+
+                if (!sbCatMap[item.number]) {
+                    sbCatMap[item.number] = { amount: 0, isHalf: item.statusTag === 'HALF' };
+                }
+                sbCatMap[item.number].amount += item.amount;
+                if (item.statusTag === 'HALF') sbCatMap[item.number].isHalf = true;
             });
 
             const arr3DDirect = Object.keys(list3DDirect).sort().map(num => ({ num, ...list3DDirect[num] }));
             const arr3DTod = Object.keys(list3DTod).sort().map(num => ({ num, ...list3DTod[num] }));
             const arr2DTop = Object.keys(list2DTop).sort().map(num => ({ num, ...list2DTop[num] }));
             const arr2DBottom = Object.keys(list2DBottom).sort().map(num => ({ num, ...list2DBottom[num] }));
+            const sortedSubBills = Object.values(subBillMap).sort((a, b) => a.subBillNo - b.subBillNo);
 
-            // Format Thai Date
             const thaiMonths = [
                 "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
                 "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
@@ -1589,7 +2014,6 @@
             const now = new Date();
             const thaiDateStr = `${now.getDate()} ${thaiMonths[now.getMonth()]} ${now.getFullYear() + 543}`;
 
-            // Cell Styles Definition (xlsx-js-style)
             const thinBorder = {
                 top: { style: "thin", color: { rgb: "334155" } },
                 bottom: { style: "thin", color: { rgb: "334155" } },
@@ -1601,6 +2025,12 @@
                 redBanner: {
                     fill: { fgColor: { rgb: "DC2626" } },
                     font: { name: "Tahoma", sz: 14, bold: true, color: { rgb: "FDE047" } },
+                    alignment: { horizontal: "center", vertical: "center" },
+                    border: thinBorder
+                },
+                subBillBanner: {
+                    fill: { fgColor: { rgb: "1E293B" } },
+                    font: { name: "Tahoma", sz: 13, bold: true, color: { rgb: "FDE047" } },
                     alignment: { horizontal: "center", vertical: "center" },
                     border: thinBorder
                 },
@@ -1762,6 +2192,9 @@
                     alignment: { horizontal: "center", vertical: "center" },
                     numFmt: "#,##0",
                     border: thinBorder
+                },
+                spacerRow: {
+                    fill: { fgColor: { rgb: "FFFFFF" } }
                 }
             };
 
@@ -1773,7 +2206,6 @@
                 return cell;
             };
 
-            // Calculate Category Sums & Winnings
             let sum3DDirect = 0, winAmt3DDirect = 0;
             arr3DDirect.forEach(item => {
                 sum3DDirect += item.amount;
@@ -1812,21 +2244,23 @@
             const totalWinnings = winAmt3DDirect + winAmt3DTod + winAmt2DTop + winAmt2DBottom;
             const netSettlement = totalWinnings - netAfterDiscount;
 
-            // Build Styled Rows Array (9 Columns: A to I)
             const sheetRows = [];
+            const merges = [];
+            const rowHeights = [];
 
-            // Row 0: Red Top Banner
+            // Row 0: Red Top Banner (Includes total sub-bill count)
             sheetRows.push([
-                makeCell(`${targetCustomer} - ${roundTitle}`, styles.redBanner),
+                makeCell(`${targetCustomer} - ${roundTitle} (รวมทั้งหมด ${sortedSubBills.length} บิลย่อย)`, styles.redBanner),
                 makeCell("", styles.redBanner), makeCell("", styles.redBanner),
                 makeCell("", styles.redBanner), makeCell("", styles.redBanner),
                 makeCell("", styles.redBanner), makeCell("", styles.redBanner),
                 makeCell("", styles.redBanner), makeCell("", styles.redBanner)
             ]);
+            rowHeights.push({ hpt: 30 });
 
             // Row 1: Date & Winning Results Banner
             sheetRows.push([
-                makeCell(thaiDateStr, styles.dateBox),
+                makeCell(`${thaiDateStr} (${sortedSubBills.length} บิล)`, styles.dateBox),
                 makeCell("", styles.dateBox),
                 makeCell("", styles.dateBox),
                 makeCell(winTop3D ? `บน: ${winTop3D}` : "ผลบน: -", styles.winNumBox),
@@ -1836,6 +2270,7 @@
                 makeCell("", styles.winNumBox),
                 makeCell("", styles.winNumBox)
             ]);
+            rowHeights.push({ hpt: 26 });
 
             // Row 2: Category Group Headers (Blue)
             sheetRows.push([
@@ -1845,8 +2280,9 @@
                 makeCell("2 ตัวบน", styles.blueHeader), makeCell("", styles.blueHeader),
                 makeCell("2 ตัวล่าง", styles.blueHeader), makeCell("", styles.blueHeader)
             ]);
+            rowHeights.push({ hpt: 24 });
 
-            // Row 3: Sub-headers (เลข / ยอดซื้อ)
+            // Row 3: Sub-headers
             sheetRows.push([
                 makeCell("#", styles.blueHeader),
                 makeCell("เลข", styles.subHeader3DDirect), makeCell("ยอด (บาท)", styles.subHeader3DDirect),
@@ -1854,8 +2290,20 @@
                 makeCell("เลข", styles.subHeader2DTop), makeCell("ยอด (บาท)", styles.subHeader2DTop),
                 makeCell("เลข", styles.subHeader2DBottom), makeCell("ยอด (บาท)", styles.subHeader2DBottom)
             ]);
+            rowHeights.push({ hpt: 22 });
 
-            // Data Rows: Display every purchased number in its exact category column
+            merges.push(
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 8 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 2 } },
+                { s: { r: 1, c: 3 }, e: { r: 1, c: 5 } },
+                { s: { r: 1, c: 6 }, e: { r: 1, c: 8 } },
+                { s: { r: 2, c: 1 }, e: { r: 2, c: 2 } },
+                { s: { r: 2, c: 3 }, e: { r: 2, c: 4 } },
+                { s: { r: 2, c: 5 }, e: { r: 2, c: 6 } },
+                { s: { r: 2, c: 7 }, e: { r: 2, c: 8 } }
+            );
+
+            // Data Rows (Combined all sub-bills)
             const maxRows = Math.max(10, arr3DDirect.length, arr3DTod.length, arr2DTop.length, arr2DBottom.length);
 
             for (let i = 0; i < maxRows; i++) {
@@ -1871,24 +2319,20 @@
 
                 sheetRows.push([
                     makeCell(i + 1, styles.cellIndex),
-                    // 3 ตัวตรง
                     makeCell(d3Dir ? (d3Dir.isHalf ? `${d3Dir.num} (ครึ่ง)` : d3Dir.num) : "", isWinDir ? styles.cellWinner : styles.cellNum3DDirect),
                     makeCell(d3Dir ? d3Dir.amount : "", styles.cellAmt3DDirect),
-                    // 3 ตัวโต๊ด
                     makeCell(d3Tod ? (d3Tod.isHalf ? `${d3Tod.num} (ครึ่ง)` : d3Tod.num) : "", isWinTod ? styles.cellWinner : styles.cellNum3DTod),
                     makeCell(d3Tod ? d3Tod.amount : "", styles.cellAmt3DTod),
-                    // 2 ตัวบน
                     makeCell(d2Top ? (d2Top.isHalf ? `${d2Top.num} (ครึ่ง)` : d2Top.num) : "", isWinTop ? styles.cellWinner : styles.cellNum2DTop),
                     makeCell(d2Top ? d2Top.amount : "", styles.cellAmt2DTop),
-                    // 2 ตัวล่าง
                     makeCell(d2Bot ? (d2Bot.isHalf ? `${d2Bot.num} (ครึ่ง)` : d2Bot.num) : "", isWinBot ? styles.cellWinner : styles.cellNum2DBottom),
                     makeCell(d2Bot ? d2Bot.amount : "", styles.cellAmt2DBottom)
                 ]);
+                rowHeights.push({ hpt: 21 });
             }
 
             const sumStartRowIdx = sheetRows.length;
 
-            // Category Subtotal Row
             sheetRows.push([
                 makeCell("รวม", styles.sumRedHeader),
                 makeCell("รวม 3 ตรง", styles.sumRedHeader),
@@ -1900,8 +2344,8 @@
                 makeCell("รวม 2 ล่าง", styles.sumRedHeader),
                 makeCell(sum2DBottom, styles.sumRedValue)
             ]);
+            rowHeights.push({ hpt: 22 });
 
-            // Category Winning Subtotal Row
             sheetRows.push([
                 makeCell("ถูก", styles.sumRedHeader),
                 makeCell("ถูก 3 ตรง", styles.sumRedHeader),
@@ -1913,8 +2357,8 @@
                 makeCell("ถูก 2 ล่าง", styles.sumRedHeader),
                 makeCell(winAmt2DBottom, styles.sumRedValue)
             ]);
+            rowHeights.push({ hpt: 22 });
 
-            // Financial Summary Block
             sheetRows.push([
                 makeCell(`ส่วนลด ${discountPct}%`, styles.discountPctBox),
                 makeCell("ยอดซื้อรวมทั้งหมด", styles.summaryLabel),
@@ -1926,6 +2370,7 @@
                 makeCell("", styles.creamHighlight),
                 makeCell("", styles.creamHighlight)
             ]);
+            rowHeights.push({ hpt: 22 });
 
             sheetRows.push([
                 makeCell("", styles.discountPctBox),
@@ -1938,6 +2383,7 @@
                 makeCell("", styles.creamHighlight),
                 makeCell("", styles.creamHighlight)
             ]);
+            rowHeights.push({ hpt: 22 });
 
             sheetRows.push([
                 makeCell("", styles.discountPctBox),
@@ -1950,8 +2396,8 @@
                 makeCell("", styles.creamHighlight),
                 makeCell("", styles.creamHighlight)
             ]);
+            rowHeights.push({ hpt: 22 });
 
-            // Total Winnings Row (Green Bar)
             sheetRows.push([
                 makeCell("ถูกรางวัลรวม", styles.winGreenRow),
                 makeCell("", styles.winGreenRow),
@@ -1963,8 +2409,8 @@
                 makeCell("", styles.winGreenRow),
                 makeCell("", styles.winGreenRow)
             ]);
+            rowHeights.push({ hpt: 24 });
 
-            // Net Settlement Row (จ่ายเจ้า)
             sheetRows.push([
                 makeCell("จ่ายเจ้า", styles.summaryLabel),
                 makeCell("", styles.summaryLabel),
@@ -1976,53 +2422,237 @@
                 makeCell("", styles.netSettleBox),
                 makeCell("", styles.netSettleBox)
             ]);
+            rowHeights.push({ hpt: 26 });
 
-            const ws = XLSX.utils.aoa_to_sheet(sheetRows);
-
-            // Configure Merged Cells
-            ws['!merges'] = [
-                { s: { r: 0, c: 0 }, e: { r: 0, c: 8 } }, // Red Banner Title
-                { s: { r: 1, c: 0 }, e: { r: 1, c: 2 } }, // Date
-                { s: { r: 1, c: 3 }, e: { r: 1, c: 5 } }, // Winning 3D
-                { s: { r: 1, c: 6 }, e: { r: 1, c: 8 } }, // Winning 2D
-                { s: { r: 2, c: 1 }, e: { r: 2, c: 2 } }, // 3 ตัวตรง header
-                { s: { r: 2, c: 3 }, e: { r: 2, c: 4 } }, // 3 ตัวโต๊ด header
-                { s: { r: 2, c: 5 }, e: { r: 2, c: 6 } }, // 2 ตัวบน header
-                { s: { r: 2, c: 7 }, e: { r: 2, c: 8 } }, // 2 ตัวล่าง header
-                // Bottom Financial Summary Merges
-                { s: { r: sumStartRowIdx + 2, c: 0 }, e: { r: sumStartRowIdx + 4, c: 0 } }, // Red Discount % box
+            merges.push(
+                { s: { r: sumStartRowIdx + 2, c: 0 }, e: { r: sumStartRowIdx + 4, c: 0 } },
                 { s: { r: sumStartRowIdx + 2, c: 1 }, e: { r: sumStartRowIdx + 2, c: 2 } },
                 { s: { r: sumStartRowIdx + 3, c: 1 }, e: { r: sumStartRowIdx + 3, c: 2 } },
                 { s: { r: sumStartRowIdx + 4, c: 1 }, e: { r: sumStartRowIdx + 4, c: 2 } },
-                { s: { r: sumStartRowIdx + 2, c: 4 }, e: { r: sumStartRowIdx + 4, c: 5 } }, // Cream label
-                { s: { r: sumStartRowIdx + 2, c: 6 }, e: { r: sumStartRowIdx + 4, c: 8 } }, // Cream big total
-                { s: { r: sumStartRowIdx + 5, c: 0 }, e: { r: sumStartRowIdx + 5, c: 2 } }, // Green win label
-                { s: { r: sumStartRowIdx + 5, c: 3 }, e: { r: sumStartRowIdx + 5, c: 8 } }, // Green win total
-                { s: { r: sumStartRowIdx + 6, c: 0 }, e: { r: sumStartRowIdx + 6, c: 2 } }, // Net settle label
-                { s: { r: sumStartRowIdx + 6, c: 3 }, e: { r: sumStartRowIdx + 6, c: 8 } }  // Net settle total
-            ];
+                { s: { r: sumStartRowIdx + 2, c: 4 }, e: { r: sumStartRowIdx + 4, c: 5 } },
+                { s: { r: sumStartRowIdx + 2, c: 6 }, e: { r: sumStartRowIdx + 4, c: 8 } },
+                { s: { r: sumStartRowIdx + 5, c: 0 }, e: { r: sumStartRowIdx + 5, c: 2 } },
+                { s: { r: sumStartRowIdx + 5, c: 3 }, e: { r: sumStartRowIdx + 5, c: 8 } },
+                { s: { r: sumStartRowIdx + 6, c: 0 }, e: { r: sumStartRowIdx + 6, c: 2 } },
+                { s: { r: sumStartRowIdx + 6, c: 3 }, e: { r: sumStartRowIdx + 6, c: 8 } }
+            );
 
-            // Column Widths & Row Heights
+            // =====================================================================
+            // SUB-BILL BREAKDOWN TABLES (MATCHING MAIN BILL LAYOUT PER SUB-BILL)
+            // =====================================================================
+            sortedSubBills.forEach(sb => {
+                // Blank spacer row
+                sheetRows.push(Array(9).fill(null).map(() => makeCell("", styles.spacerRow)));
+                rowHeights.push({ hpt: 16 });
+
+                const sbArr3DDirect = Object.keys(sb.map3DDirect).sort().map(num => ({ num, ...sb.map3DDirect[num] }));
+                const sbArr3DTod = Object.keys(sb.map3DTod).sort().map(num => ({ num, ...sb.map3DTod[num] }));
+                const sbArr2DTop = Object.keys(sb.map2DTop).sort().map(num => ({ num, ...sb.map2DTop[num] }));
+                const sbArr2DBottom = Object.keys(sb.map2DBottom).sort().map(num => ({ num, ...sb.map2DBottom[num] }));
+
+                let sbSum3DDirect = 0, sbWin3DDirect = 0;
+                sbArr3DDirect.forEach(item => {
+                    sbSum3DDirect += item.amount;
+                    if (winTop3D && item.num === winTop3D) {
+                        sbWin3DDirect += item.amount * PAYOUT_RATES['3 ตัวตรง'] * (item.isHalf ? 0.5 : 1);
+                    }
+                });
+
+                let sbSum3DTod = 0, sbWin3DTod = 0;
+                sbArr3DTod.forEach(item => {
+                    sbSum3DTod += item.amount;
+                    if (winTop3D && is3DTodMatch(item.num, winTop3D)) {
+                        sbWin3DTod += item.amount * PAYOUT_RATES['3 ตัวโต๊ด'] * (item.isHalf ? 0.5 : 1);
+                    }
+                });
+
+                let sbSum2DTop = 0, sbWin2DTop = 0;
+                sbArr2DTop.forEach(item => {
+                    sbSum2DTop += item.amount;
+                    if (winTop2D && item.num === winTop2D) {
+                        sbWin2DTop += item.amount * PAYOUT_RATES['2 ตัวบน'] * (item.isHalf ? 0.5 : 1);
+                    }
+                });
+
+                let sbSum2DBottom = 0, sbWin2DBottom = 0;
+                sbArr2DBottom.forEach(item => {
+                    sbSum2DBottom += item.amount;
+                    if (winBottom2D && item.num === winBottom2D) {
+                        sbWin2DBottom += item.amount * PAYOUT_RATES['2 ตัวล่าง'] * (item.isHalf ? 0.5 : 1);
+                    }
+                });
+
+                const sbTotalBuy = sbSum3DDirect + sbSum3DTod + sbSum2DTop + sbSum2DBottom;
+                const sbDiscountAmt = Math.round(sbTotalBuy * (discountPct / 100));
+                const sbNetAfterDisc = sbTotalBuy - sbDiscountAmt;
+                const sbTotalWin = sbWin3DDirect + sbWin3DTod + sbWin2DTop + sbWin2DBottom;
+                const sbNetSettle = sbTotalWin - sbNetAfterDisc;
+
+                // Sub-Bill Banner Row
+                const sbBannerIdx = sheetRows.length;
+                sheetRows.push([
+                    makeCell(`รายละเอียดแยกบิลย่อย — ${targetCustomer} (บิลย่อยที่ #${sb.subBillNo})`, styles.subBillBanner),
+                    makeCell("", styles.subBillBanner), makeCell("", styles.subBillBanner),
+                    makeCell("", styles.subBillBanner), makeCell("", styles.subBillBanner),
+                    makeCell("", styles.subBillBanner), makeCell("", styles.subBillBanner),
+                    makeCell("", styles.subBillBanner), makeCell("", styles.subBillBanner)
+                ]);
+                rowHeights.push({ hpt: 28 });
+
+                // Category Group Headers
+                const sbGroupHdrIdx = sheetRows.length;
+                sheetRows.push([
+                    makeCell("ลำดับ", styles.blueHeader),
+                    makeCell("3 ตัวตรง", styles.blueHeader), makeCell("", styles.blueHeader),
+                    makeCell("3 ตัวโต๊ด", styles.blueHeader), makeCell("", styles.blueHeader),
+                    makeCell("2 ตัวบน", styles.blueHeader), makeCell("", styles.blueHeader),
+                    makeCell("2 ตัวล่าง", styles.blueHeader), makeCell("", styles.blueHeader)
+                ]);
+                rowHeights.push({ hpt: 24 });
+
+                // Sub-headers
+                sheetRows.push([
+                    makeCell("#", styles.blueHeader),
+                    makeCell("เลข", styles.subHeader3DDirect), makeCell("ยอด (บาท)", styles.subHeader3DDirect),
+                    makeCell("เลข", styles.subHeader3DTod), makeCell("ยอด (บาท)", styles.subHeader3DTod),
+                    makeCell("เลข", styles.subHeader2DTop), makeCell("ยอด (บาท)", styles.subHeader2DTop),
+                    makeCell("เลข", styles.subHeader2DBottom), makeCell("ยอด (บาท)", styles.subHeader2DBottom)
+                ]);
+                rowHeights.push({ hpt: 22 });
+
+                merges.push(
+                    { s: { r: sbBannerIdx, c: 0 }, e: { r: sbBannerIdx, c: 8 } },
+                    { s: { r: sbGroupHdrIdx, c: 1 }, e: { r: sbGroupHdrIdx, c: 2 } },
+                    { s: { r: sbGroupHdrIdx, c: 3 }, e: { r: sbGroupHdrIdx, c: 4 } },
+                    { s: { r: sbGroupHdrIdx, c: 5 }, e: { r: sbGroupHdrIdx, c: 6 } },
+                    { s: { r: sbGroupHdrIdx, c: 7 }, e: { r: sbGroupHdrIdx, c: 8 } }
+                );
+
+                // Rows for this Sub-Bill
+                const sbMaxRows = Math.max(4, sbArr3DDirect.length, sbArr3DTod.length, sbArr2DTop.length, sbArr2DBottom.length);
+                for (let i = 0; i < sbMaxRows; i++) {
+                    const d3Dir = sbArr3DDirect[i];
+                    const d3Tod = sbArr3DTod[i];
+                    const d2Top = sbArr2DTop[i];
+                    const d2Bot = sbArr2DBottom[i];
+
+                    const isWinDir = d3Dir && winTop3D && d3Dir.num === winTop3D;
+                    const isWinTod = d3Tod && winTop3D && is3DTodMatch(d3Tod.num, winTop3D);
+                    const isWinTop = d2Top && winTop2D && d2Top.num === winTop2D;
+                    const isWinBot = d2Bot && winBottom2D && d2Bot.num === winBottom2D;
+
+                    sheetRows.push([
+                        makeCell(i + 1, styles.cellIndex),
+                        makeCell(d3Dir ? (d3Dir.isHalf ? `${d3Dir.num} (ครึ่ง)` : d3Dir.num) : "", isWinDir ? styles.cellWinner : styles.cellNum3DDirect),
+                        makeCell(d3Dir ? d3Dir.amount : "", styles.cellAmt3DDirect),
+                        makeCell(d3Tod ? (d3Tod.isHalf ? `${d3Tod.num} (ครึ่ง)` : d3Tod.num) : "", isWinTod ? styles.cellWinner : styles.cellNum3DTod),
+                        makeCell(d3Tod ? d3Tod.amount : "", styles.cellAmt3DTod),
+                        makeCell(d2Top ? (d2Top.isHalf ? `${d2Top.num} (ครึ่ง)` : d2Top.num) : "", isWinTop ? styles.cellWinner : styles.cellNum2DTop),
+                        makeCell(d2Top ? d2Top.amount : "", styles.cellAmt2DTop),
+                        makeCell(d2Bot ? (d2Bot.isHalf ? `${d2Bot.num} (ครึ่ง)` : d2Bot.num) : "", isWinBot ? styles.cellWinner : styles.cellNum2DBottom),
+                        makeCell(d2Bot ? d2Bot.amount : "", styles.cellAmt2DBottom)
+                    ]);
+                    rowHeights.push({ hpt: 21 });
+                }
+
+                const sbSumIdx = sheetRows.length;
+
+                // Subtotal row for this Sub-Bill
+                sheetRows.push([
+                    makeCell(`รวม #${sb.subBillNo}`, styles.sumRedHeader),
+                    makeCell("รวม 3 ตรง", styles.sumRedHeader),
+                    makeCell(sbSum3DDirect, styles.sumRedValue),
+                    makeCell("รวม 3 โต๊ด", styles.sumRedHeader),
+                    makeCell(sbSum3DTod, styles.sumRedValue),
+                    makeCell("รวม 2 บน", styles.sumRedHeader),
+                    makeCell(sbSum2DTop, styles.sumRedValue),
+                    makeCell("รวม 2 ล่าง", styles.sumRedHeader),
+                    makeCell(sbSum2DBottom, styles.sumRedValue)
+                ]);
+                rowHeights.push({ hpt: 22 });
+
+                // Financial Summary for this Sub-Bill
+                sheetRows.push([
+                    makeCell(`ส่วนลด ${discountPct}%`, styles.discountPctBox),
+                    makeCell(`ยอดซื้อบิล #${sb.subBillNo}`, styles.summaryLabel),
+                    makeCell("", styles.summaryLabel),
+                    makeCell(sbTotalBuy, styles.summaryVal),
+                    makeCell(`สุทธิบิล #${sb.subBillNo} หลังหักส่วนลด`, styles.creamHighlight),
+                    makeCell("", styles.creamHighlight),
+                    makeCell(sbNetAfterDisc, styles.creamHighlight),
+                    makeCell("", styles.creamHighlight),
+                    makeCell("", styles.creamHighlight)
+                ]);
+                rowHeights.push({ hpt: 22 });
+
+                sheetRows.push([
+                    makeCell("", styles.discountPctBox),
+                    makeCell("หักส่วนลด (บาท)", styles.summaryLabel),
+                    makeCell("", styles.summaryLabel),
+                    makeCell(sbDiscountAmt, styles.summaryVal),
+                    makeCell("", styles.creamHighlight),
+                    makeCell("", styles.creamHighlight),
+                    makeCell("", styles.creamHighlight),
+                    makeCell("", styles.creamHighlight),
+                    makeCell("", styles.creamHighlight)
+                ]);
+                rowHeights.push({ hpt: 22 });
+
+                sheetRows.push([
+                    makeCell("", styles.discountPctBox),
+                    makeCell(`ถูกรางวัลบิล #${sb.subBillNo}`, styles.summaryLabel),
+                    makeCell("", styles.summaryLabel),
+                    makeCell(sbTotalWin, styles.summaryVal),
+                    makeCell("", styles.creamHighlight),
+                    makeCell("", styles.creamHighlight),
+                    makeCell("", styles.creamHighlight),
+                    makeCell("", styles.creamHighlight),
+                    makeCell("", styles.creamHighlight)
+                ]);
+                rowHeights.push({ hpt: 22 });
+
+                sheetRows.push([
+                    makeCell(`จ่ายเจ้าบิล #${sb.subBillNo}`, styles.summaryLabel),
+                    makeCell("", styles.summaryLabel),
+                    makeCell("", styles.summaryLabel),
+                    makeCell(sbNetSettle, styles.netSettleBox),
+                    makeCell("", styles.netSettleBox),
+                    makeCell("", styles.netSettleBox),
+                    makeCell("", styles.netSettleBox),
+                    makeCell("", styles.netSettleBox),
+                    makeCell("", styles.netSettleBox)
+                ]);
+                rowHeights.push({ hpt: 24 });
+
+                merges.push(
+                    { s: { r: sbSumIdx + 1, c: 0 }, e: { r: sbSumIdx + 3, c: 0 } },
+                    { s: { r: sbSumIdx + 1, c: 1 }, e: { r: sbSumIdx + 1, c: 2 } },
+                    { s: { r: sbSumIdx + 2, c: 1 }, e: { r: sbSumIdx + 2, c: 2 } },
+                    { s: { r: sbSumIdx + 3, c: 1 }, e: { r: sbSumIdx + 3, c: 2 } },
+                    { s: { r: sbSumIdx + 1, c: 4 }, e: { r: sbSumIdx + 3, c: 5 } },
+                    { s: { r: sbSumIdx + 1, c: 6 }, e: { r: sbSumIdx + 3, c: 8 } },
+                    { s: { r: sbSumIdx + 4, c: 0 }, e: { r: sbSumIdx + 4, c: 2 } },
+                    { s: { r: sbSumIdx + 4, c: 3 }, e: { r: sbSumIdx + 4, c: 8 } }
+                );
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(sheetRows);
+            ws['!merges'] = merges;
             ws['!cols'] = [
-                { wch: 14 },
+                { wch: 15 },
                 { wch: 12 }, { wch: 13 },
                 { wch: 12 }, { wch: 13 },
                 { wch: 12 }, { wch: 13 },
                 { wch: 12 }, { wch: 13 }
             ];
-            ws['!rows'] = [
-                { hpt: 30 }, // Title banner
-                { hpt: 26 }, // Date & Win numbers
-                { hpt: 24 }, // Blue group header
-                { hpt: 22 }  // Subheader
-            ];
+            ws['!rows'] = rowHeights;
 
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "บิลสรุปยอดลูกค้า");
 
             const safeFilename = targetCustomer.replace(/[\\/:*?"<>|]/g, '_');
             XLSX.writeFile(wb, `บิลหวย_${safeFilename}_${now.getDate()}-${now.getMonth() + 1}-${now.getFullYear() + 543}.xlsx`);
-            showToast(`ส่งออกไฟล์ Excel สีสวยครบทุกเลขของ "${targetCustomer}" เรียบร้อย!`, 'success');
+            showToast(`ส่งออกไฟล์ Excel (${sortedSubBills.length} บิลย่อย) ของ "${targetCustomer}" เรียบร้อย!`, 'success');
         }
 
         // Helper for Dealer Styled Excel Exports
@@ -2185,7 +2815,6 @@
                 });
             };
 
-            // รวมยอด 3 ตัวโต๊ดที่เป็นชุดตัวเลขเดียวกันให้อยู่ในช่องเดียวก่อนคำนวณส่วนเกิน
             const { grouped: grouped3DTod, halfMap: halfMap3DTod } = group3DTodByPermutationSet(data3DTod);
 
             processExcess('3 ตัวตรง', data3DDirect, lim3DDirect, halfLim3DDirect, '3DDirect');
@@ -2205,7 +2834,6 @@
                 t === '3 ตัวโต๊ด' ? S.type3DTod :
                 t === '2 ตัวบน' ? S.type2DTop : S.type2DBottom;
 
-            const roundTitle = document.getElementById('exportRoundTitle').value.trim() || 'หวยไทย รอบปกติ';
             const wsRows = [
                 [cell(`รายงานยอดส่งออก หวยไทย`, S.excessBanner), cell("", S.excessBanner), cell("", S.excessBanner), cell("", S.excessBanner)],
                 [cell(`วันที่ออกรายงาน: ${new Date().toLocaleString('th-TH')} (รวมชุดเลข 3 ตัวโต๊ดอัตโนมัติ)`, S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner)],
@@ -2284,7 +2912,6 @@
                 });
             };
 
-            // รวมยอด 3 ตัวโต๊ดที่เป็นชุดตัวเลขเดียวกันเข้าด้วยกัน
             const { grouped: grouped3DTod, halfMap: halfMap3DTod } = group3DTodByPermutationSet(data3DTod);
 
             collect('3 ตัวตรง', data3DDirect, lim3DDirect, halfLim3DDirect, '3DDirect');
@@ -2354,21 +2981,27 @@
             XLSX.utils.book_append_sheet(wb, ws1, "ยอดรวมทุกเลข");
 
             const custSummaryMap = {};
+            const custSubBillsSetMap = {};
             historyLogs.forEach(item => {
                 const c = item.customer || 'เจ้ามือ';
-                if (!custSummaryMap[c]) custSummaryMap[c] = 0;
+                if (!custSummaryMap[c]) {
+                    custSummaryMap[c] = 0;
+                    custSubBillsSetMap[c] = new Set();
+                }
                 custSummaryMap[c] += item.amount;
+                custSubBillsSetMap[c].add(parseInt(item.subBill, 10) || 1);
             });
 
             const custKeys = Object.keys(custSummaryMap);
             if (custKeys.length > 0) {
                 let sumGross = 0, sumDisc = 0, sumNet = 0;
                 const ws2Rows = [
-                    [cell(`สรุปยอดบิลแยกรายลูกค้า - ${roundTitle}`, S.banner), cell("", S.banner), cell("", S.banner), cell("", S.banner), cell("", S.banner), cell("", S.banner)],
-                    [cell(`วันที่ออกรายงาน: ${dateStr}`, S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner)],
+                    [cell(`สรุปยอดบิลแยกรายลูกค้า - ${roundTitle}`, S.banner), cell("", S.banner), cell("", S.banner), cell("", S.banner), cell("", S.banner), cell("", S.banner), cell("", S.banner)],
+                    [cell(`วันที่ออกรายงาน: ${dateStr}`, S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner), cell("", S.subBanner)],
                     [
                         cell("ลำดับ", S.tableHeader),
                         cell("ชื่อลูกค้า", S.tableHeader),
+                        cell("จำนวนบิลย่อย", S.tableHeader),
                         cell("ยอดซื้อรวม (บาท)", S.tableHeader),
                         cell("ส่วนลด (%)", S.tableHeader),
                         cell("หักส่วนลด (บาท)", S.tableHeader),
@@ -2378,6 +3011,7 @@
 
                 custKeys.forEach((c, idx) => {
                     const gross = custSummaryMap[c];
+                    const sbCount = custSubBillsSetMap[c].size;
                     const discPct = customerSettings[c] || 0;
                     const discAmt = Math.round(gross * (discPct / 100));
                     const netAmt = gross - discAmt;
@@ -2388,6 +3022,7 @@
                     ws2Rows.push([
                         cell(idx + 1, S.numCell),
                         cell(c, S.custNameCell),
+                        cell(`${sbCount} บิล`, S.numCell),
                         cell(gross, S.amtCell),
                         cell(`${discPct}%`, S.numCell),
                         cell(discAmt, S.overAmtCell),
@@ -2399,6 +3034,7 @@
                 ws2Rows.push([
                     cell("รวมทั้งหมดทุกลูกค้า", S.totalFooterLabel),
                     cell("", S.totalFooterLabel),
+                    cell("-", S.totalFooterLabel),
                     cell(sumGross, S.totalFooterVal),
                     cell("-", S.totalFooterLabel),
                     cell(sumDisc, S.totalFooterVal),
@@ -2407,11 +3043,11 @@
 
                 const ws2 = XLSX.utils.aoa_to_sheet(ws2Rows);
                 ws2['!merges'] = [
-                    { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
-                    { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } },
                     { s: { r: f2Idx, c: 0 }, e: { r: f2Idx, c: 1 } }
                 ];
-                ws2['!cols'] = [{ wch: 10 }, { wch: 24 }, { wch: 18 }, { wch: 14 }, { wch: 18 }, { wch: 22 }];
+                ws2['!cols'] = [{ wch: 10 }, { wch: 24 }, { wch: 15 }, { wch: 18 }, { wch: 14 }, { wch: 18 }, { wch: 22 }];
                 ws2['!rows'] = [{ hpt: 28 }, { hpt: 22 }, { hpt: 24 }];
                 XLSX.utils.book_append_sheet(wb, ws2, "สรุปยอดรายลูกค้า");
             }
@@ -2429,9 +3065,12 @@
                     data3DDirect = {};
                     data3DTod = {};
                     historyLogs = [];
+                    customerSubBillState = {};
                     selectedCustomerFilter = 'ALL';
+                    selectedSubBillFilter = 'ALL';
                     updateCustomerDropdowns();
-                    saveToGoogleSheets();
+                    updateScopeLabelsAndButtons();
+                    markLocalMutationAndScheduleSync();
                     renderTables();
                     showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว', 'success');
                 }
@@ -2448,8 +3087,9 @@
             if (userInput === 'Koyadmin' && passInput === 'Supadmin@888') {
                 sessionStorage.setItem('lottery_logged_in', 'true');
                 document.getElementById('loginModal').classList.add('hidden');
+                restoreFromLocalStorageIfAvailable();
                 fetchFromGoogleSheets();
-                setInterval(fetchFromGoogleSheets, 3000);
+                setInterval(() => fetchFromGoogleSheets(false), 3000);
             } else {
                 errorMsg.classList.remove('hidden');
             }
@@ -2460,8 +3100,9 @@
             const isLoggedIn = sessionStorage.getItem('lottery_logged_in');
             if (isLoggedIn === 'true') {
                 document.getElementById('loginModal').classList.add('hidden');
+                restoreFromLocalStorageIfAvailable();
                 fetchFromGoogleSheets();
-                setInterval(fetchFromGoogleSheets, 3000);
+                setInterval(() => fetchFromGoogleSheets(false), 3000);
             } else {
                 document.getElementById('loginModal').classList.remove('hidden');
             }
